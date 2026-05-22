@@ -1,0 +1,95 @@
+{
+  "mergeInstructions": {
+    "title": "🔀 Fusion avec main",
+    "description": "Guide pour fusionner la branche actuelle avec main",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Vérifier le statut",
+        "command": "git status",
+        "description": "Assurez-vous qu'il n'y a pas de changements non commitées"
+      },
+      {
+        "step": 2,
+        "title": "Ajouter les fichiers",
+        "command": "git add -A",
+        "description": "Ajoute tous les fichiers modifiés à l'index Git"
+      },
+      {
+        "step": 3,
+        "title": "Créer un commit",
+        "command": "git commit -m 'feat: Ajouter support des images pour les cartes d\\'articles'",
+        "description": "Crée un commit avec les changements"
+      },
+      {
+        "step": 4,
+        "title": "Basculer sur main",
+        "command": "git checkout main",
+        "description": "Bascule vers la branche main"
+      },
+      {
+        "step": 5,
+        "title": "Fusionner les branches",
+        "command": "git merge <branche-actuelle> --no-ff",
+        "description": "Fusionne la branche actuelle dans main (crée un commit de fusion)"
+      },
+      {
+        "step": 6,
+        "title": "Pousser les changements",
+        "command": "git push origin main",
+        "description": "Envoie les changements vers le serveur Git"
+      }
+    ],
+    "filesChanged": [
+      "INDEX.md",
+      "IMAGES_README.md",
+      "IMAGES_SETUP.md",
+      "IMAGES_GUIDE.html",
+      "IMAGE_OPTIMIZATION.ts",
+      "images-config.json",
+      "setup-images.bat",
+      "setup-images.sh",
+      "supabase/update-product-images.sql",
+      "MERGE_GUIDE.md",
+      "merge-to-main.bat",
+      "merge-to-main.sh"
+    ],
+    "commitMessage": {
+      "title": "feat: Ajouter support des images pour les cartes d'articles",
+      "body": "- Créer le dossier public/images pour stocker les images des produits\n- Ajouter documentation complète (IMAGES_README.md, IMAGES_SETUP.md)\n- Ajouter guide visuel (IMAGES_GUIDE.html)\n- Ajouter scripts de setup (setup-images.bat, setup-images.sh)\n- Ajouter configuration (images-config.json, IMAGE_OPTIMIZATION.ts)\n- Ajouter exemples SQL pour Supabase\n- Les images s'affichent via le composant ProductCard avec lazy-loading",
+      "coAuthoredBy": "Copilot <223556219+Copilot@users.noreply.github.com>"
+    },
+    "vscodeShortcuts": {
+      "openTerminal": "Ctrl+` or View → Terminal",
+      "gitCommit": "Ctrl+Shift+G to open Source Control, then click Commit",
+      "gitBranch": "Click branch icon in bottom left corner"
+    },
+    "vscodeSourceControl": {
+      "description": "Utiliser le panneau Source Control intégré",
+      "steps": [
+        "1. Ouvrir le panneau Source Control (Ctrl+Shift+G ou Sidebar)",
+        "2. Vérifier les fichiers modifiés",
+        "3. Cliquer le '+' à côté des fichiers pour les ajouter",
+        "4. Écrire le message de commit dans 'Message'",
+        "5. Cliquer 'Commit' ou Ctrl+Enter",
+        "6. Cliquer l'icône '...' puis 'Checkout Branch' → sélectionner 'main'",
+        "7. Cliquer l'icône '...' puis 'Merge Branch' → sélectionner votre branche",
+        "8. Cliquer l'icône '...' puis 'Push' ou Ctrl+Shift+P → 'Git: Push'"
+      ]
+    },
+    "troubleshooting": {
+      "noChangesDetected": {
+        "problem": "Git dit 'nothing to commit'",
+        "solution": "C'est normal si tout a déjà été committé. Allez directement au merge."
+      },
+      "mergeConflicts": {
+        "problem": "Erreur lors du merge (conflits)",
+        "solution": "Éditez les fichiers en conflit, résolvez les marqueurs <<<<<<, ======, >>>>>>>, puis 'git add' et 'git merge --continue'"
+      },
+      "permissionDenied": {
+        "problem": "Permission denied ou pas accès à push",
+        "solution": "Vérifiez vos credentials Git ou SSH keys"
+      }
+    }
+  }
+}

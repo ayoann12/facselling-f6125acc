@@ -1,0 +1,373 @@
+<!-- 
+  Guide HTML pour les images des produits
+  Ouvrez ce fichier dans un navigateur pour voir un guide visuel
+-->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide d'installation des images - facselling</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .section h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 30px;
+            background: #667eea;
+            margin-right: 15px;
+            border-radius: 2px;
+        }
+        .step {
+            display: flex;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        .step-content h3 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .step-content p {
+            color: #666;
+            line-height: 1.6;
+        }
+        code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .code-block code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .table th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+        .table tr:hover {
+            background: #f0f0f0;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        .success {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+        }
+        .error {
+            background: #f8d7da;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #dc3545;
+            margin: 20px 0;
+        }
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        .emoji {
+            font-size: 1.3em;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖼️ Guide des Images</h1>
+            <p>Ajouter des images aux cartes d'articles - facselling</p>
+        </header>
+
+        <div class="content">
+            <!-- Section 1: Aperçu -->
+            <div class="section">
+                <h2>📋 Aperçu</h2>
+                <p>Les images des produits s'affichent sur les cartes d'articles de la page de commande. Ce guide explique comment les ajouter.</p>
+                <div class="success">
+                    <strong>✅ Bonne nouvelle :</strong> Le code supporte déjà les images ! Il suffit de :
+                    <ol style="margin-top: 10px; margin-left: 20px;">
+                        <li>Créer le dossier <code>public/images</code></li>
+                        <li>Ajouter vos images</li>
+                        <li>Mettre à jour la base de données Supabase</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Section 2: Étapes -->
+            <div class="section">
+                <h2>🚀 Étapes d'installation</h2>
+
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Créer le dossier images</h3>
+                        <p>Exécutez une des commandes suivantes :</p>
+                        <div class="code-block">
+# Windows (CMD)
+<code>mkdir public\images</code>
+
+# Windows (PowerShell)
+<code>New-Item -ItemType Directory -Path "public/images"</code>
+
+# macOS / Linux
+<code>mkdir -p public/images</code>
+
+# Ou lancez le script
+<code>setup-images.bat  # Windows
+./setup-images.sh  # macOS/Linux</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Préparer vos images</h3>
+                        <p>Recommandations :</p>
+                        <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                            <li><strong>Format :</strong> JPEG, PNG ou WebP</li>
+                            <li><strong>Dimensions :</strong> 600×600px (carré)</li>
+                            <li><strong>Taille :</strong> &lt; 2MB (idéalement 500KB)</li>
+                            <li><strong>Compression :</strong> Utilisez <code>tinypng.com</code></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Placer les images</h3>
+                        <p>Copiez vos images dans <code>public/images/</code></p>
+                        <div class="code-block">
+<code>public/images/
+├── polo-classic.jpg
+├── tshirt-basic.jpg
+└── polo-premium.jpg</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Mettre à jour Supabase</h3>
+                        <p>Dans la table <code>product_prices</code>, mettez à jour la colonne <code>image_url</code> :</p>
+                        <table class="table">
+                            <tr>
+                                <th>type</th>
+                                <th>price</th>
+                                <th>image_url</th>
+                            </tr>
+                            <tr>
+                                <td>polo_classic</td>
+                                <td>25000</td>
+                                <td><code>/images/polo-classic.jpg</code></td>
+                            </tr>
+                            <tr>
+                                <td>tshirt_basic</td>
+                                <td>15000</td>
+                                <td><code>/images/tshirt-basic.jpg</code></td>
+                            </tr>
+                            <tr>
+                                <td>polo_premium</td>
+                                <td>35000</td>
+                                <td><code>/images/polo-premium.jpg</code></td>
+                            </tr>
+                        </table>
+                        <p><strong>Conseil :</strong> Utilisez le SQL :</p>
+                        <div class="code-block">
+<code>UPDATE product_prices 
+SET image_url = '/images/polo-classic.jpg'
+WHERE type = 'polo_classic';</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3>Vérifier</h3>
+                        <p>Rechargez le site et vérifiez que les images s'affichent :</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Ouvrez <code>http://localhost:5173/</code></li>
+                            <li>Appuyez sur F12 pour ouvrir les outils de développement</li>
+                            <li>Allez à l'onglet Network</li>
+                            <li>Cherchez les requêtes <code>/images/...</code> avec status 200</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Troubleshooting -->
+            <div class="section">
+                <h2>⚠️ Dépannage</h2>
+
+                <div class="error">
+                    <strong>❌ Les images ne s'affichent pas ?</strong>
+                    <ol style="margin-top: 10px; margin-left: 20px;">
+                        <li>Vérifiez que le chemin dans Supabase commence par <code>/images/</code></li>
+                        <li>Vérifiez que le fichier existe dans <code>public/images/</code></li>
+                        <li>Videz le cache du navigateur : <strong>Ctrl+Maj+Suppr</strong> (ou Cmd+Maj+Suppr)</li>
+                        <li>Rechargez la page : <strong>Ctrl+F5</strong></li>
+                        <li>Vérifiez la console du navigateur (F12) pour les erreurs</li>
+                    </ol>
+                </div>
+
+                <div class="error">
+                    <strong>❌ Erreur 404 dans le Network ?</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Le fichier n'existe pas ou le chemin est incorrect</li>
+                        <li>Assurez-vous que <code>npm run dev</code> est lancé</li>
+                        <li>Vérifiez le nom du fichier (sensible à la casse !)</li>
+                    </ul>
+                </div>
+
+                <div class="highlight">
+                    <strong>💡 Les images sont très lentes ?</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Compressez vos images : https://tinypng.com ou https://squoosh.app</li>
+                        <li>Réduisez la taille : 600×600px maximum</li>
+                        <li>Utilisez le format WebP pour meilleure compression</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 4: Architecture -->
+            <div class="section">
+                <h2>🏗️ Architecture technique</h2>
+                <p><strong>Comment les images fonctionnent :</strong></p>
+                <table class="table">
+                    <tr>
+                        <th>Composant</th>
+                        <th>Fichier</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>ProductCard</td>
+                        <td><code>src/routes/index.tsx</code> (lignes 227-273)</td>
+                        <td>Affiche l'image avec lazy-loading</td>
+                    </tr>
+                    <tr>
+                        <td>Base de données</td>
+                        <td><code>product_prices</code> table</td>
+                        <td>Stocke l'URL de l'image (<code>image_url</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>Dossier public</td>
+                        <td><code>public/images/</code></td>
+                        <td>Stocke les fichiers image</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Section 5: Fichiers créés -->
+            <div class="section">
+                <h2>📦 Fichiers créés</h2>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><code>IMAGES_README.md</code> - Résumé complet</li>
+                    <li><code>IMAGES_SETUP.md</code> - Guide détaillé</li>
+                    <li><code>images-config.json</code> - Configuration JSON</li>
+                    <li><code>setup-images.bat</code> - Script Windows</li>
+                    <li><code>setup-images.sh</code> - Script macOS/Linux</li>
+                    <li><code>supabase/update-product-images.sql</code> - Exemples SQL</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 Consultez <code>IMAGES_SETUP.md</code> pour le guide complet</p>
+        </footer>
+    </div>
+</body>
+</html>
