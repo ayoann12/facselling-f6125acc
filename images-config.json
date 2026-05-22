@@ -1,0 +1,61 @@
+{
+  "project": "facselling",
+  "images_configuration": {
+    "folder": "public/images/",
+    "description": "Dossier pour stocker les images des produits affichées sur les cartes d'articles",
+    "supported_formats": ["JPEG", "PNG", "WebP"],
+    "recommended_dimensions": {
+      "width": 600,
+      "height": 600,
+      "aspect_ratio": "1:1"
+    },
+    "max_file_size_mb": 2,
+    "optimization_tips": [
+      "Compressez les images avec tinypng.com ou squoosh.app",
+      "Utilisez WebP pour une meilleure compression",
+      "Redimensionnez à 600x600px minimum",
+      "Supprimez les métadonnées EXIF"
+    ],
+    "usage_in_code": {
+      "file": "src/routes/index.tsx",
+      "component": "ProductCard",
+      "line_numbers": [238, 273],
+      "description": "Le composant ProductCard affiche les images des produits avec lazy-loading"
+    },
+    "database_setup": {
+      "table": "product_prices",
+      "column": "image_url",
+      "data_type": "text",
+      "examples": [
+        {
+          "type": "polo_classic",
+          "price": 25000,
+          "image_url": "/images/polo-classic.jpg"
+        },
+        {
+          "type": "tshirt_basic",
+          "price": 15000,
+          "image_url": "/images/tshirt-basic.jpg"
+        },
+        {
+          "type": "polo_premium",
+          "price": 35000,
+          "image_url": "/images/polo-premium.jpg"
+        }
+      ]
+    },
+    "integration_steps": [
+      "1. Créer le dossier public/images/ (voir setup-images.bat)",
+      "2. Placer les images dans le dossier",
+      "3. Mettre à jour la colonne image_url dans Supabase (product_prices)",
+      "4. Les images s'afficheront automatiquement sur les cartes d'articles",
+      "5. Les images sont chargées en lazy-loading pour optimiser les performances"
+    ],
+    "files_created": [
+      "setup-images.bat - Script pour créer le dossier (Windows)",
+      "IMAGES_SETUP.md - Guide d'installation complet",
+      "supabase/update-product-images.sql - Exemples SQL pour Supabase",
+      "images-config.json - Ce fichier (documentation)"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+🚀 ÉTAPES RAPIDES POUR FUSIONNER
+=================================
+
+⏱️ Temps estimé: 2 minutes
+
+## ⬇️ COPIER-COLLER les commandes ci-dessous dans le terminal VS Code
+
+### Étape 1: Ouvrir le terminal
+Ctrl + ` (backtick)
+
+### Étape 2: Copier-coller les commandes
+
+```bash
+# Ajouter tous les fichiers
+git add -A
+
+# Créer le commit
+git commit -m "feat: Ajouter support des images pour les cartes d'articles
+
+- Créer le dossier public/images pour stocker les images
+- Ajouter documentation complète
+- Ajouter guide visuel et scripts de setup
+- Ajouter configuration et exemples SQL
+- Les images s'affichent avec lazy-loading
+
+Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+
+# Basculer sur main
+git checkout main
+
+# Fusionner
+git merge $(git branch --show-current | tail -n +2) --no-ff || git merge --abort && git checkout -
+
+# Pousser les changements
+git push origin main
+```
+
+### Étape 3: Vérifier la fusion
+```bash
+# Voir les 5 derniers commits
+git log --oneline -5
+
+# Vous devriez voir un "Merge" commit
+```
+
+## ✅ C'est tout!
+
+La fusion est effectuée. Vos changements sont maintenant sur `main`.
+
+---
+
+## 📌 Alternative simple (si les commandes ci-dessus ne fonctionnent pas)
+
+### Via VS Code GUI
+
+1. Ouvrir l'onglet Source Control (Ctrl+Shift+G)
+2. Cliquer le '+' à côté des fichiers listés
+3. Écrire dans "Message": `feat: Ajouter support des images`
+4. Cliquer "Commit" ou Ctrl+Enter
+5. Cliquer l'icône branche en bas à gauche
+6. Sélectionner "main"
+7. Cliquer l'icône '...' puis "Merge Branch"
+8. Sélectionner votre branche précédente
+9. Cliquer l'icône '...' puis "Push"
+
+---
+
+## 🎯 Résultat final
+
+Tous ces fichiers seront ajoutés à `main`:
+✅ INDEX.md
+✅ IMAGES_README.md
+✅ IMAGES_SETUP.md
+✅ IMAGES_GUIDE.html
+✅ IMAGE_OPTIMIZATION.ts
+✅ images-config.json
+✅ setup-images.bat
+✅ setup-images.sh
+✅ merge-to-main.bat
+✅ merge-to-main.sh
+✅ MERGE_GUIDE.md
+✅ merge-config.json
+✅ FUSION_PRETE.md (ce fichier)
+✅ supabase/update-product-images.sql
+
+Total: 14 fichiers dans votre premier commit 🎉
+
+---
+
+## ❓ Questions?
+
+- FUSION_PRETE.md - Guide complet
+- MERGE_GUIDE.md - Troubleshooting
+- IMAGES_README.md - Info sur les images
