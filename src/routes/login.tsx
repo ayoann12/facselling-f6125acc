@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Connexion staff — Boutique Évènement" }] }),
+  head: () => ({ meta: [{ title: "Connexion staff — CVT eShop" }] }),
   component: LoginPage,
 });
 

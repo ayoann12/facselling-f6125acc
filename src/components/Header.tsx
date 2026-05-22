@@ -15,7 +15,7 @@ export function Header() {
       <div className="container mx-auto flex items-center justify-between px-4 h-16">
         <Link to="/" className="flex items-center gap-2 font-display font-semibold text-lg text-foreground">
           <ShoppingBag className="h-5 w-5 text-accent" />
-          Boutique Évènement
+          CVT eShop
         </Link>
         <nav className="flex items-center gap-1">
           <Link to="/" className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition" activeProps={{ className: "px-3 py-2 text-sm font-medium text-foreground" }}>

@@ -17,7 +17,7 @@ import {
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Commander — Boutique Évènement" },
+    { title: "CVT — eShop" },
     { name: "description", content: "Sélectionnez vos polos et t-shirts pour l'évènement." },
   ]}),
   component: OrderPage,
@@ -109,7 +109,7 @@ function OrderPage() {
       {/* Hero */}
       <section className="text-primary-foreground py-12 md:py-16" style={{ background: "var(--gradient-hero)" }}>
         <div className="container mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-display font-semibold tracking-tight">Vos vêtements de l'évènement</h1>
+          <h1 className="text-4xl md:text-5xl font-display font-semibold tracking-tight">Commandez vos tshirts/polos pour la CVT</h1>
           <p className="mt-3 text-primary-foreground/80 max-w-xl">Choisissez vos modèles, indiquez vos coordonnées et validez votre commande en quelques secondes.</p>
         </div>
       </section>
@@ -120,7 +120,7 @@ function OrderPage() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="name">Nom et prénom</Label>
-              <Input id="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Ex: Karim El Amrani" maxLength={120} />
+              <Input id="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Ex: Romain Longondjo" maxLength={120} />
             </div>
             <div>
               <Label>Ville</Label>
