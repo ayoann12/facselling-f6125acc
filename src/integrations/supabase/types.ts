@@ -14,16 +14,253 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cities: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      city_stock: {
+        Row: {
+          city_id: string
+          color: Database["public"]["Enums"]["product_color"]
+          id: string
+          quantity: number
+          size: Database["public"]["Enums"]["product_size"]
+          type: Database["public"]["Enums"]["product_type"]
+          updated_at: string
+        }
+        Insert: {
+          city_id: string
+          color: Database["public"]["Enums"]["product_color"]
+          id?: string
+          quantity?: number
+          size: Database["public"]["Enums"]["product_size"]
+          type: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          color?: Database["public"]["Enums"]["product_color"]
+          id?: string
+          quantity?: number
+          size?: Database["public"]["Enums"]["product_size"]
+          type?: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_stock_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_items: {
+        Row: {
+          color: Database["public"]["Enums"]["product_color"]
+          id: string
+          order_id: string
+          quantity: number
+          size: Database["public"]["Enums"]["product_size"]
+          type: Database["public"]["Enums"]["product_type"]
+          unit_price: number
+        }
+        Insert: {
+          color: Database["public"]["Enums"]["product_color"]
+          id?: string
+          order_id: string
+          quantity: number
+          size: Database["public"]["Enums"]["product_size"]
+          type: Database["public"]["Enums"]["product_type"]
+          unit_price: number
+        }
+        Update: {
+          color?: Database["public"]["Enums"]["product_color"]
+          id?: string
+          order_id?: string
+          quantity?: number
+          size?: Database["public"]["Enums"]["product_size"]
+          type?: Database["public"]["Enums"]["product_type"]
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          city_id: string
+          created_at: string
+          customer_name: string
+          id: string
+          status: Database["public"]["Enums"]["order_status"]
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          city_id: string
+          created_at?: string
+          customer_name: string
+          id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_prices: {
+        Row: {
+          image_url: string | null
+          price: number
+          type: Database["public"]["Enums"]["product_type"]
+          updated_at: string
+        }
+        Insert: {
+          image_url?: string | null
+          price?: number
+          type: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
+        }
+        Update: {
+          image_url?: string | null
+          price?: number
+          type?: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vendor_cities: {
+        Row: {
+          city_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          city_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_cities_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      vendor_has_city: {
+        Args: { _city_id: string; _user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "supervisor" | "vendor"
+      order_status: "pending" | "paid" | "delivered" | "cancelled"
+      product_color: "white" | "black" | "yellow" | "blue"
+      product_size: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL"
+      product_type: "polo" | "tshirt"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +387,12 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "supervisor", "vendor"],
+      order_status: ["pending", "paid", "delivered", "cancelled"],
+      product_color: ["white", "black", "yellow", "blue"],
+      product_size: ["XS", "S", "M", "L", "XL", "XXL", "XXXL"],
+      product_type: ["polo", "tshirt"],
+    },
   },
 } as const
