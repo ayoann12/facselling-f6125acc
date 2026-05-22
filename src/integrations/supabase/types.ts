@@ -77,6 +77,7 @@ export type Database = {
           order_id: string
           quantity: number
           size: Database["public"]["Enums"]["product_size"]
+          stock_sources: Json
           type: Database["public"]["Enums"]["product_type"]
           unit_price: number
         }
@@ -86,6 +87,7 @@ export type Database = {
           order_id: string
           quantity: number
           size: Database["public"]["Enums"]["product_size"]
+          stock_sources?: Json
           type: Database["public"]["Enums"]["product_type"]
           unit_price: number
         }
@@ -95,6 +97,7 @@ export type Database = {
           order_id?: string
           quantity?: number
           size?: Database["public"]["Enums"]["product_size"]
+          stock_sources?: Json
           type?: Database["public"]["Enums"]["product_type"]
           unit_price?: number
         }
@@ -243,12 +246,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_order: { Args: { _order_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      mark_delivered: { Args: { _order_id: string }; Returns: undefined }
+      mark_paid: { Args: { _order_id: string }; Returns: undefined }
+      place_order: {
+        Args: { _city_id: string; _customer_name: string; _items: Json }
+        Returns: string
       }
       vendor_has_city: {
         Args: { _city_id: string; _user_id: string }
