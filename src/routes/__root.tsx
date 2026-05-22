@@ -48,8 +48,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Boutique Évènement — Commandes en ligne" },
-      { name: "description", content: "Commandez vos polos et t-shirts de l'évènement." },
+      { title: "CVT - Commandes Tshirts/Polos" },
+      { name: "description", content: "Commandez vos polos et t-shirts pour la CVT" },
+      { property: "og:title", content: "CVT - Commandes Tshirts/Polos" },
+      { name: "twitter:title", content: "CVT - Commandes Tshirts/Polos" },
+      { property: "og:description", content: "Commandez vos polos et t-shirts pour la CVT" },
+      { name: "twitter:description", content: "Commandez vos polos et t-shirts pour la CVT" },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:type", content: "website" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
