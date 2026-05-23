@@ -275,12 +275,14 @@ function StatCard({ label, value, icon, accent }: { label: string; value: string
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, isPreorder }: { status: string; isPreorder?: boolean }) {
   const map: Record<string, string> = {
     pending: "bg-warning/20 text-warning border border-warning/30",
     paid: "bg-accent/20 text-accent border border-accent/30",
     delivered: "bg-success/20 text-success border border-success/30",
     cancelled: "bg-destructive/15 text-destructive border border-destructive/30",
   };
-  return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${map[status] ?? ""}`}>{ORDER_STATUS_LABEL[status] ?? status}</span>;
+  const label = isPreorder && status === "pending" ? "À valider" : (ORDER_STATUS_LABEL[status] ?? status);
+  return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${map[status] ?? ""}`}>{label}</span>;
 }
+
