@@ -156,7 +156,7 @@ function AdminPage() {
           </div>
           <div>
             <Label>Mot de passe temporaire</Label>
-            <Input type="text" value={newUserPwd} onChange={(e) => setNewUserPwd(e.target.value)} />
+            <Input type="password" value={newUserPwd} onChange={(e) => setNewUserPwd(e.target.value)} autoComplete="new-password" />
           </div>
           <div className="sm:col-span-2">
             <Button onClick={createUser} disabled={busy}>{busy ? "Création…" : "Créer le compte"}</Button>

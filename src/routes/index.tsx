@@ -99,7 +99,16 @@ function OrderPage() {
       _items: cart,
     });
     setSubmitting(false);
-    if (error) { toast.error("Commande échouée", { description: error.message }); return; }
+    if (error) {
+      console.error("place_order error:", error);
+      const msg = error.message?.includes("Stock insuffisant")
+        ? "Un article de votre panier n'est plus disponible en stock."
+        : error.message?.includes("Nom")
+        ? "Veuillez renseigner votre nom."
+        : "Commande échouée, veuillez réessayer.";
+      toast.error("Commande échouée", { description: msg });
+      return;
+    }
     toast.success("Commande enregistrée !", { description: "Merci, votre commande a bien été reçue." });
     setCart([]);
     setCustomerName("");
