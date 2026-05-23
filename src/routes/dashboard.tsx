@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { formatMoney, TYPE_LABEL, COLOR_LABEL, ORDER_STATUS_LABEL } from "@/lib/catalog";
-import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2 } from "lucide-react";
+import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2, Clock, PackageCheck } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Tableau de bord — Commandes" }] }),
@@ -19,12 +19,14 @@ export const Route = createFileRoute("/dashboard")({
 type City = { id: string; name: string };
 type OrderRow = {
   id: string; customer_name: string; city_id: string; status: string; total: number; created_at: string;
+  is_preorder: boolean;
 };
 type ItemRow = {
   id: string; order_id: string; type: string; color: string; size: string; quantity: number; unit_price: number;
   stock_sources: Record<string, number>;
 };
 type StockRow = { city_id: string; type: string; color: string; size: string; quantity: number };
+
 
 function DashboardPage() {
   const { user, roles, loading } = useAuth();
@@ -34,7 +36,9 @@ function DashboardPage() {
   const [items, setItems] = useState<ItemRow[]>([]);
   const [stock, setStock] = useState<StockRow[]>([]);
   const [filterCity, setFilterCity] = useState<string>("all");
+  const [filterKind, setFilterKind] = useState<"all" | "orders" | "preorders">("all");
   const [busyId, setBusyId] = useState<string | null>(null);
+
   const [fetching, setFetching] = useState(true);
 
   const isSuper = roles.includes("supervisor") || roles.includes("admin");
@@ -61,9 +65,13 @@ function DashboardPage() {
   useEffect(() => { if (user) refresh(); }, [user]);
 
   const visibleOrders = useMemo(() => {
-    if (filterCity === "all") return orders;
-    return orders.filter((o) => o.city_id === filterCity);
-  }, [orders, filterCity]);
+    let list = orders;
+    if (filterCity !== "all") list = list.filter((o) => o.city_id === filterCity);
+    if (filterKind === "orders") list = list.filter((o) => !o.is_preorder);
+    if (filterKind === "preorders") list = list.filter((o) => o.is_preorder);
+    return list;
+  }, [orders, filterCity, filterKind]);
+
 
   const finance = useMemo(() => {
     const list = visibleOrders;
@@ -74,7 +82,7 @@ function DashboardPage() {
 
   const cityName = (id: string) => cities.find((c) => c.id === id)?.name ?? "—";
 
-  // Check if order can be fulfilled locally (current city stock covers each item)
+  // Local = stock came only from this city. N/A for unconfirmed preorders.
   const isLocal = (order: OrderRow) => {
     const orderItems = items.filter((it) => it.order_id === order.id);
     if (orderItems.length === 0) return true;
@@ -84,14 +92,37 @@ function DashboardPage() {
     });
   };
 
-  const act = async (id: string, action: "paid" | "delivered" | "cancel") => {
+  // For a preorder: can it be fulfilled now? compute coverage from current stock.
+  const preorderAvailability = (order: OrderRow) => {
+    const orderItems = items.filter((it) => it.order_id === order.id);
+    let localOk = true; let globalOk = true;
+    for (const it of orderItems) {
+      const local = stock.filter((s) => s.city_id === order.city_id && s.type === it.type && s.color === it.color && s.size === it.size)
+        .reduce((a, s) => a + s.quantity, 0);
+      const global = stock.filter((s) => s.type === it.type && s.color === it.color && s.size === it.size)
+        .reduce((a, s) => a + s.quantity, 0);
+      if (local < it.quantity) localOk = false;
+      if (global < it.quantity) globalOk = false;
+    }
+    return { localOk, globalOk };
+  };
+
+  const act = async (id: string, action: "paid" | "delivered" | "cancel" | "confirm") => {
     setBusyId(id);
-    const rpc = action === "paid" ? "mark_paid" : action === "delivered" ? "mark_delivered" : "cancel_order";
+    const rpc = action === "paid" ? "mark_paid"
+      : action === "delivered" ? "mark_delivered"
+      : action === "confirm" ? "confirm_preorder"
+      : "cancel_order";
     const { error } = await supabase.rpc(rpc as any, { _order_id: id });
     setBusyId(null);
-    if (error) toast.error("Action impossible", { description: error.message });
-    else { toast.success("Commande mise à jour"); refresh(); }
+    if (error) {
+      const msg = error.message?.includes("Stock insuffisant")
+        ? "Stock global insuffisant pour valider cette pré-commande."
+        : error.message;
+      toast.error("Action impossible", { description: msg });
+    } else { toast.success("Commande mise à jour"); refresh(); }
   };
+
 
   if (loading || !user) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground"><Loader2 className="inline animate-spin mr-2" />Chargement…</div>;
   if (!isVendor && !isSuper) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Aucun rôle attribué. Contactez l'administrateur.</div>;
@@ -103,18 +134,28 @@ function DashboardPage() {
           <h1 className="text-3xl font-display font-semibold">Tableau de bord</h1>
           <p className="text-sm text-muted-foreground">{isSuper ? "Vue superviseur — toutes les villes" : "Vue vendeur — vos villes assignées"}</p>
         </div>
-        {isSuper && (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Filtrer</span>
-            <Select value={filterCity} onValueChange={setFilterCity}>
-              <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
+        {(isSuper || isVendor) && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <Select value={filterKind} onValueChange={(v) => setFilterKind(v as any)}>
+              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les villes</SelectItem>
-                {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                <SelectItem value="all">Tout afficher</SelectItem>
+                <SelectItem value="orders">Commandes</SelectItem>
+                <SelectItem value="preorders">Pré-commandes</SelectItem>
               </SelectContent>
             </Select>
+            {isSuper && (
+              <Select value={filterCity} onValueChange={setFilterCity}>
+                <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Toutes les villes</SelectItem>
+                  {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
           </div>
         )}
+
       </header>
 
       <div className="grid sm:grid-cols-3 gap-4">
@@ -136,6 +177,7 @@ function DashboardPage() {
                     <TableHead>Date</TableHead>
                     <TableHead>Client</TableHead>
                     <TableHead>Ville</TableHead>
+                    <TableHead>Type</TableHead>
                     <TableHead>Articles</TableHead>
                     <TableHead>Total</TableHead>
                     <TableHead>Statut</TableHead>
@@ -147,28 +189,54 @@ function DashboardPage() {
                   {visibleOrders.map((o) => {
                     const its = items.filter((i) => i.order_id === o.id);
                     const local = isLocal(o);
+                    const avail = o.is_preorder ? preorderAvailability(o) : null;
                     return (
-                      <TableRow key={o.id}>
+                      <TableRow key={o.id} className={o.is_preorder ? "bg-warning/5" : ""}>
                         <TableCell className="text-xs whitespace-nowrap">{new Date(o.created_at).toLocaleString("fr-FR")}</TableCell>
                         <TableCell className="font-medium">{o.customer_name}</TableCell>
                         <TableCell>{cityName(o.city_id)}</TableCell>
+                        <TableCell>
+                          {o.is_preorder ? (
+                            <Badge variant="outline" className="gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-commande</Badge>
+                          ) : (
+                            <Badge variant="secondary">Commande</Badge>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <ul className="text-xs space-y-0.5">
                             {its.map((i) => <li key={i.id}>{TYPE_LABEL[i.type as keyof typeof TYPE_LABEL]} {COLOR_LABEL[i.color as keyof typeof COLOR_LABEL]} · {i.size} × {i.quantity}</li>)}
                           </ul>
                         </TableCell>
                         <TableCell className="font-medium">{formatMoney(Number(o.total))}</TableCell>
-                        <TableCell><StatusBadge status={o.status} /></TableCell>
+                        <TableCell><StatusBadge status={o.status} isPreorder={o.is_preorder} /></TableCell>
                         <TableCell>
-                          {local ? (
+                          {o.is_preorder ? (
+                            avail!.localOk ? (
+                              <Badge className="bg-success text-success-foreground gap-1"><MapPin className="h-3 w-3" />Dispo local</Badge>
+                            ) : avail!.globalOk ? (
+                              <Badge variant="outline" className="gap-1 border-warning text-warning"><MapPinOff className="h-3 w-3" />Dispo autre ville</Badge>
+                            ) : (
+                              <Badge variant="outline" className="gap-1 border-destructive text-destructive"><Clock className="h-3 w-3" />En attente stock</Badge>
+                            )
+                          ) : local ? (
                             <Badge className="bg-success text-success-foreground gap-1"><MapPin className="h-3 w-3" />Local</Badge>
                           ) : (
                             <Badge variant="outline" className="gap-1 border-warning text-warning"><MapPinOff className="h-3 w-3" />Autre ville</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            {o.status === "pending" && (
+                          <div className="flex justify-end gap-1 flex-wrap">
+                            {o.is_preorder && o.status === "pending" && (
+                              <>
+                                <Button size="sm" disabled={busyId === o.id || !avail!.globalOk}
+                                  onClick={() => act(o.id, "confirm")}
+                                  title={avail!.globalOk ? "Valider la pré-commande" : "Stock insuffisant"}>
+                                  <PackageCheck className="h-4 w-4 mr-1" />Valider
+                                </Button>
+                                <Button size="sm" variant="ghost" disabled={busyId === o.id} onClick={() => act(o.id, "cancel")}><XCircle className="h-4 w-4 mr-1" />Annuler</Button>
+                              </>
+                            )}
+                            {!o.is_preorder && o.status === "pending" && (
                               <>
                                 <Button size="sm" variant="outline" disabled={busyId === o.id} onClick={() => act(o.id, "paid")}><CheckCircle2 className="h-4 w-4 mr-1" />Payée</Button>
                                 <Button size="sm" variant="ghost" disabled={busyId === o.id} onClick={() => act(o.id, "cancel")}><XCircle className="h-4 w-4 mr-1" />Annuler</Button>
@@ -182,6 +250,7 @@ function DashboardPage() {
                       </TableRow>
                     );
                   })}
+
                 </TableBody>
               </Table>
             </div>
@@ -206,12 +275,14 @@ function StatCard({ label, value, icon, accent }: { label: string; value: string
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, isPreorder }: { status: string; isPreorder?: boolean }) {
   const map: Record<string, string> = {
     pending: "bg-warning/20 text-warning border border-warning/30",
     paid: "bg-accent/20 text-accent border border-accent/30",
     delivered: "bg-success/20 text-success border border-success/30",
     cancelled: "bg-destructive/15 text-destructive border border-destructive/30",
   };
-  return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${map[status] ?? ""}`}>{ORDER_STATUS_LABEL[status] ?? status}</span>;
+  const label = isPreorder && status === "pending" ? "À valider" : (ORDER_STATUS_LABEL[status] ?? status);
+  return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${map[status] ?? ""}`}>{label}</span>;
 }
+

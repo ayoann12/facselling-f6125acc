@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, ShoppingCart, Plus } from "lucide-react";
+import { Trash2, ShoppingCart, Plus, Clock } from "lucide-react";
 import { toast } from "sonner";
 import {
   PRODUCT_TYPES, COLORS, SIZES, TYPE_LABEL, COLOR_LABEL, COLOR_HEX,
@@ -27,7 +27,7 @@ type City = { id: string; name: string };
 type Stock = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number };
 type Price = { type: ProductType; price: number };
 type Image = { type: ProductType; color: ProductColor; image_url: string | null };
-type CartLine = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number };
+type CartLine = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number; preorder: boolean };
 
 function OrderPage() {
   const [cities, setCities] = useState<City[]>([]);
@@ -56,7 +56,6 @@ function OrderPage() {
   };
   useEffect(() => { refresh(); }, []);
 
-  // Aggregate global stock per (type,color,size)
   const globalStock = useMemo(() => {
     const m = new Map<string, number>();
     for (const s of stock) {
@@ -70,19 +69,25 @@ function OrderPage() {
   const imageOf = (t: ProductType, c: ProductColor) =>
     images.find((i) => i.type === t && i.color === c)?.image_url ?? null;
 
-  // Available combinations grouped by (type,color)
+  // All cards: show every (type,color), each size marked available or preorder
   const cards = useMemo(() => {
-    const out: Array<{ type: ProductType; color: ProductColor; sizes: { size: ProductSize; remaining: number }[] }> = [];
+    const out: Array<{
+      type: ProductType; color: ProductColor;
+      sizes: { size: ProductSize; remaining: number; inStock: boolean }[];
+      hasAnyStock: boolean;
+    }> = [];
     for (const t of PRODUCT_TYPES) {
       for (const c of COLORS) {
         const sizes = SIZES.map((sz) => {
-          const remaining = (globalStock.get(`${t}|${c}|${sz}`) ?? 0)
-            - cart.filter((l) => l.type === t && l.color === c && l.size === sz).reduce((a, l) => a + l.quantity, 0);
-          return { size: sz, remaining };
+          const total = globalStock.get(`${t}|${c}|${sz}`) ?? 0;
+          const reserved = cart
+            .filter((l) => !l.preorder && l.type === t && l.color === c && l.size === sz)
+            .reduce((a, l) => a + l.quantity, 0);
+          const remaining = Math.max(0, total - reserved);
+          return { size: sz, remaining, inStock: total > 0 };
         });
-        if (sizes.some((s) => (globalStock.get(`${t}|${c}|${s.size}`) ?? 0) > 0)) {
-          out.push({ type: t, color: c, sizes });
-        }
+        const hasAnyStock = sizes.some((s) => s.inStock);
+        out.push({ type: t, color: c, sizes, hasAnyStock });
       }
     }
     return out;
@@ -90,46 +95,59 @@ function OrderPage() {
 
   const total = cart.reduce((a, l) => a + l.quantity * priceOf(l.type), 0);
   const city = cities.find((c) => c.id === cityId);
+  const hasPreorder = cart.some((l) => l.preorder);
+  const hasRegular = cart.some((l) => !l.preorder);
 
   const submit = async () => {
     setSubmitting(true);
-    const { error } = await supabase.rpc("place_order", {
-      _customer_name: customerName.trim(),
-      _city_id: cityId,
-      _items: cart,
-    });
-    setSubmitting(false);
-    if (error) {
-      console.error("place_order error:", error);
-      const msg = error.message?.includes("Stock insuffisant")
+    const regular = cart.filter((l) => !l.preorder).map(({ preorder: _p, ...rest }) => rest);
+    const pre = cart.filter((l) => l.preorder).map(({ preorder: _p, ...rest }) => rest);
+
+    try {
+      if (regular.length > 0) {
+        const { error } = await supabase.rpc("place_order", {
+          _customer_name: customerName.trim(), _city_id: cityId, _items: regular,
+        });
+        if (error) throw error;
+      }
+      if (pre.length > 0) {
+        const { error } = await supabase.rpc("place_preorder", {
+          _customer_name: customerName.trim(), _city_id: cityId, _items: pre,
+        });
+        if (error) throw error;
+      }
+      toast.success("Commande enregistrée !", {
+        description: hasPreorder
+          ? "Les articles en pré-commande seront confirmés dès réception du stock."
+          : "Merci, votre commande a bien été reçue.",
+      });
+      setCart([]); setCustomerName(""); setConfirmOpen(false);
+      refresh();
+    } catch (error: any) {
+      console.error("order error:", error);
+      const msg = error?.message?.includes("Stock insuffisant")
         ? "Un article de votre panier n'est plus disponible en stock."
-        : error.message?.includes("Nom")
+        : error?.message?.includes("Nom")
         ? "Veuillez renseigner votre nom."
         : "Commande échouée, veuillez réessayer.";
       toast.error("Commande échouée", { description: msg });
-      return;
+    } finally {
+      setSubmitting(false);
     }
-    toast.success("Commande enregistrée !", { description: "Merci, votre commande a bien été reçue." });
-    setCart([]);
-    setCustomerName("");
-    setConfirmOpen(false);
-    refresh();
   };
 
   const canOrder = customerName.trim().length > 1 && cityId && cart.length > 0;
 
   return (
     <div>
-      {/* Hero */}
       <section className="text-primary-foreground py-12 md:py-16" style={{ background: "var(--gradient-hero)" }}>
         <div className="container mx-auto px-4">
           <h1 className="text-4xl md:text-5xl font-display font-semibold tracking-tight">Commandez vos tshirts/polos pour la CVT</h1>
-          <p className="mt-3 text-primary-foreground/80 max-w-xl">Choisissez vos modèles, indiquez vos coordonnées et validez votre commande en quelques secondes.</p>
+          <p className="mt-3 text-primary-foreground/80 max-w-xl">Choisissez vos modèles. Les articles indisponibles peuvent être pré-commandés.</p>
         </div>
       </section>
 
       <div className="container mx-auto px-4 py-10 grid lg:grid-cols-[1fr_360px] gap-8">
-        {/* Catalog */}
         <div className="space-y-6">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -148,19 +166,20 @@ function OrderPage() {
           </div>
 
           {loaded && cards.length === 0 && (
-            <Card><CardContent className="py-10 text-center text-muted-foreground">Aucun article en stock pour le moment.</CardContent></Card>
+            <Card><CardContent className="py-10 text-center text-muted-foreground">Aucun article configuré.</CardContent></Card>
           )}
 
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
-            {cards.map(({ type, color, sizes }) => (
-              <ProductCard key={`${type}-${color}`} type={type} color={color} sizes={sizes} price={priceOf(type)} image={imageOf(type, color)}
-                onAdd={(size, qty) => {
+            {cards.map(({ type, color, sizes, hasAnyStock }) => (
+              <ProductCard key={`${type}-${color}`} type={type} color={color} sizes={sizes} hasAnyStock={hasAnyStock}
+                price={priceOf(type)} image={imageOf(type, color)}
+                onAdd={(size, qty, preorder) => {
                   setCart((cur) => {
-                    const idx = cur.findIndex((l) => l.type === type && l.color === color && l.size === size);
+                    const idx = cur.findIndex((l) => l.type === type && l.color === color && l.size === size && l.preorder === preorder);
                     if (idx >= 0) {
                       const copy = [...cur]; copy[idx] = { ...copy[idx], quantity: copy[idx].quantity + qty }; return copy;
                     }
-                    return [...cur, { type, color, size, quantity: qty }];
+                    return [...cur, { type, color, size, quantity: qty, preorder }];
                   });
                 }}
               />
@@ -168,7 +187,6 @@ function OrderPage() {
           </div>
         </div>
 
-        {/* Cart */}
         <aside className="lg:sticky lg:top-20 h-fit">
           <Card className="shadow-[var(--shadow-card)]">
             <CardContent className="p-5">
@@ -181,7 +199,10 @@ function OrderPage() {
                 {cart.map((l, i) => (
                   <li key={i} className="flex items-center justify-between gap-2 text-sm border-b border-border pb-2">
                     <div>
-                      <div className="font-medium">{TYPE_LABEL[l.type]} {COLOR_LABEL[l.color]}</div>
+                      <div className="font-medium flex items-center gap-1.5">
+                        {TYPE_LABEL[l.type]} {COLOR_LABEL[l.color]}
+                        {l.preorder && <Badge variant="outline" className="text-[10px] gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-cmd</Badge>}
+                      </div>
                       <div className="text-muted-foreground">Taille {l.size} × {l.quantity}</div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -198,10 +219,13 @@ function OrderPage() {
                   <div className="flex items-center justify-between font-semibold">
                     <span>Total</span><span>{formatMoney(total)}</span>
                   </div>
+                  {hasPreorder && hasRegular && (
+                    <p className="text-xs text-muted-foreground mt-2">Votre panier sera scindé : une commande standard et une pré-commande.</p>
+                  )}
                 </div>
               )}
               <Button className="w-full mt-5" disabled={!canOrder} onClick={() => setConfirmOpen(true)}>
-                Passer commande
+                {hasPreorder && !hasRegular ? "Pré-commander" : "Passer commande"}
               </Button>
               {!canOrder && <p className="text-xs text-muted-foreground mt-2 text-center">Renseignez nom, ville et au moins un article.</p>}
             </CardContent>
@@ -212,7 +236,7 @@ function OrderPage() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirmer votre commande</DialogTitle>
+            <DialogTitle>Confirmer votre {hasPreorder && !hasRegular ? "pré-commande" : "commande"}</DialogTitle>
             <DialogDescription>Vérifiez les détails avant de valider.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm">
@@ -220,8 +244,11 @@ function OrderPage() {
             <div><span className="text-muted-foreground">Ville :</span> <strong>{city?.name}</strong></div>
             <ul className="border border-border rounded-md divide-y divide-border">
               {cart.map((l, i) => (
-                <li key={i} className="px-3 py-2 flex justify-between">
-                  <span>{TYPE_LABEL[l.type]} {COLOR_LABEL[l.color]} · {l.size} × {l.quantity}</span>
+                <li key={i} className="px-3 py-2 flex justify-between gap-2">
+                  <span className="flex items-center gap-1.5">
+                    {TYPE_LABEL[l.type]} {COLOR_LABEL[l.color]} · {l.size} × {l.quantity}
+                    {l.preorder && <Badge variant="outline" className="text-[10px] gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-cmd</Badge>}
+                  </span>
                   <span>{formatMoney(l.quantity * priceOf(l.type))}</span>
                 </li>
               ))}
@@ -230,7 +257,7 @@ function OrderPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={submitting}>Modifier</Button>
-            <Button onClick={submit} disabled={submitting}>{submitting ? "Envoi…" : "Confirmer la commande"}</Button>
+            <Button onClick={submit} disabled={submitting}>{submitting ? "Envoi…" : "Confirmer"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -238,16 +265,18 @@ function OrderPage() {
   );
 }
 
-function ProductCard({ type, color, sizes, price, image, onAdd }: {
+function ProductCard({ type, color, sizes, hasAnyStock, price, image, onAdd }: {
   type: ProductType; color: ProductColor;
-  sizes: { size: ProductSize; remaining: number }[];
+  sizes: { size: ProductSize; remaining: number; inStock: boolean }[];
+  hasAnyStock: boolean;
   price: number; image: string | null;
-  onAdd: (size: ProductSize, qty: number) => void;
+  onAdd: (size: ProductSize, qty: number, preorder: boolean) => void;
 }) {
   const [size, setSize] = useState<ProductSize | "">("");
   const [qty, setQty] = useState(1);
-  const available = sizes.filter((s) => s.remaining > 0);
-  const max = sizes.find((s) => s.size === size)?.remaining ?? 0;
+  const selected = sizes.find((s) => s.size === size);
+  const isPreorderSelection = !!selected && selected.remaining === 0;
+  const max = isPreorderSelection ? 99 : (selected?.remaining ?? 0);
 
   return (
     <Card className="overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elegant)] transition">
@@ -263,6 +292,13 @@ function ProductCard({ type, color, sizes, price, image, onAdd }: {
           <span className="inline-block h-4 w-4 rounded-full ring-2 ring-white shadow" style={{ background: COLOR_HEX[color] }} />
           <Badge className="bg-background/90 text-foreground">{COLOR_LABEL[color]}</Badge>
         </div>
+        <div className="absolute top-3 right-3">
+          {hasAnyStock ? (
+            <Badge className="bg-success text-success-foreground">En stock</Badge>
+          ) : (
+            <Badge variant="outline" className="bg-background/90 border-warning text-warning gap-1"><Clock className="h-3 w-3" />Pré-commande</Badge>
+          )}
+        </div>
       </div>
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center justify-between">
@@ -273,14 +309,26 @@ function ProductCard({ type, color, sizes, price, image, onAdd }: {
           <Select value={size} onValueChange={(v) => { setSize(v as ProductSize); setQty(1); }}>
             <SelectTrigger><SelectValue placeholder="Taille" /></SelectTrigger>
             <SelectContent>
-              {available.map((s) => <SelectItem key={s.size} value={s.size}>{s.size} ({s.remaining})</SelectItem>)}
+              {sizes.map((s) => (
+                <SelectItem key={s.size} value={s.size}>
+                  {s.size} — {s.remaining > 0 ? `${s.remaining} dispo` : "pré-cmd"}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
-          <Input type="number" min={1} max={max || 1} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(max, parseInt(e.target.value) || 1)))} disabled={!size} />
-          <Button size="sm" disabled={!size || qty < 1 || qty > max} onClick={() => { onAdd(size as ProductSize, qty); setQty(1); }}>
-            <Plus className="h-4 w-4" />
+          <Input type="number" min={1} max={max || 1} value={qty}
+            onChange={(e) => setQty(Math.max(1, Math.min(max, parseInt(e.target.value) || 1)))}
+            disabled={!size} />
+          <Button size="sm" variant={isPreorderSelection ? "outline" : "default"}
+            disabled={!size || qty < 1}
+            onClick={() => { onAdd(size as ProductSize, qty, isPreorderSelection); setQty(1); }}
+            title={isPreorderSelection ? "Pré-commander" : "Ajouter au panier"}>
+            {isPreorderSelection ? <Clock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </Button>
         </div>
+        {isPreorderSelection && (
+          <p className="text-xs text-warning flex items-center gap-1"><Clock className="h-3 w-3" />Cette taille sera pré-commandée.</p>
+        )}
       </CardContent>
     </Card>
   );

@@ -117,6 +117,7 @@ export type Database = {
           created_at: string
           customer_name: string
           id: string
+          is_preorder: boolean
           status: Database["public"]["Enums"]["order_status"]
           total: number
           updated_at: string
@@ -126,6 +127,7 @@ export type Database = {
           created_at?: string
           customer_name: string
           id?: string
+          is_preorder?: boolean
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
           updated_at?: string
@@ -135,6 +137,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           id?: string
+          is_preorder?: boolean
           status?: Database["public"]["Enums"]["order_status"]
           total?: number
           updated_at?: string
@@ -265,6 +268,7 @@ export type Database = {
     }
     Functions: {
       cancel_order: { Args: { _order_id: string }; Returns: undefined }
+      confirm_preorder: { Args: { _order_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -275,6 +279,10 @@ export type Database = {
       mark_delivered: { Args: { _order_id: string }; Returns: undefined }
       mark_paid: { Args: { _order_id: string }; Returns: undefined }
       place_order: {
+        Args: { _city_id: string; _customer_name: string; _items: Json }
+        Returns: string
+      }
+      place_preorder: {
         Args: { _city_id: string; _customer_name: string; _items: Json }
         Returns: string
       }
