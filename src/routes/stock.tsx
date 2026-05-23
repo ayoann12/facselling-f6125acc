@@ -35,14 +35,16 @@ function StockPage() {
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [user, loading, navigate]);
 
   const refresh = async () => {
-    const [c, s, p] = await Promise.all([
+    const [c, s, p, img] = await Promise.all([
       supabase.from("cities").select("id,name").order("name"),
       supabase.from("city_stock").select("*"),
-      supabase.from("product_prices").select("*"),
+      supabase.from("product_prices").select("type,price"),
+      supabase.from("product_images").select("type,color,image_url"),
     ]);
     setCities(c.data ?? []);
     setStock((s.data ?? []) as StockRow[]);
     setPrices((p.data ?? []) as any);
+    setImages((img.data ?? []) as any);
     if (!cityId && c.data?.[0]) setCityId(c.data[0].id);
   };
   useEffect(() => { if (user && isSuper) refresh(); }, [user, isSuper]);
