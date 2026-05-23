@@ -36,7 +36,9 @@ function DashboardPage() {
   const [items, setItems] = useState<ItemRow[]>([]);
   const [stock, setStock] = useState<StockRow[]>([]);
   const [filterCity, setFilterCity] = useState<string>("all");
+  const [filterKind, setFilterKind] = useState<"all" | "orders" | "preorders">("all");
   const [busyId, setBusyId] = useState<string | null>(null);
+
   const [fetching, setFetching] = useState(true);
 
   const isSuper = roles.includes("supervisor") || roles.includes("admin");
