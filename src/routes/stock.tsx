@@ -29,7 +29,8 @@ function StockPage() {
   const [cityId, setCityId] = useState<string>("");
   const [edits, setEdits] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
-  const [prices, setPrices] = useState<{ type: ProductType; price: number; image_url: string | null }[]>([]);
+  const [prices, setPrices] = useState<{ type: ProductType; price: number }[]>([]);
+  const [images, setImages] = useState<{ type: ProductType; color: ProductColor; image_url: string | null }[]>([]);
 
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [user, loading, navigate]);
 
