@@ -177,6 +177,7 @@ function DashboardPage() {
                     <TableHead>Date</TableHead>
                     <TableHead>Client</TableHead>
                     <TableHead>Ville</TableHead>
+                    <TableHead>Type</TableHead>
                     <TableHead>Articles</TableHead>
                     <TableHead>Total</TableHead>
                     <TableHead>Statut</TableHead>
@@ -188,28 +189,54 @@ function DashboardPage() {
                   {visibleOrders.map((o) => {
                     const its = items.filter((i) => i.order_id === o.id);
                     const local = isLocal(o);
+                    const avail = o.is_preorder ? preorderAvailability(o) : null;
                     return (
-                      <TableRow key={o.id}>
+                      <TableRow key={o.id} className={o.is_preorder ? "bg-warning/5" : ""}>
                         <TableCell className="text-xs whitespace-nowrap">{new Date(o.created_at).toLocaleString("fr-FR")}</TableCell>
                         <TableCell className="font-medium">{o.customer_name}</TableCell>
                         <TableCell>{cityName(o.city_id)}</TableCell>
+                        <TableCell>
+                          {o.is_preorder ? (
+                            <Badge variant="outline" className="gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-commande</Badge>
+                          ) : (
+                            <Badge variant="secondary">Commande</Badge>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <ul className="text-xs space-y-0.5">
                             {its.map((i) => <li key={i.id}>{TYPE_LABEL[i.type as keyof typeof TYPE_LABEL]} {COLOR_LABEL[i.color as keyof typeof COLOR_LABEL]} · {i.size} × {i.quantity}</li>)}
                           </ul>
                         </TableCell>
                         <TableCell className="font-medium">{formatMoney(Number(o.total))}</TableCell>
-                        <TableCell><StatusBadge status={o.status} /></TableCell>
+                        <TableCell><StatusBadge status={o.status} isPreorder={o.is_preorder} /></TableCell>
                         <TableCell>
-                          {local ? (
+                          {o.is_preorder ? (
+                            avail!.localOk ? (
+                              <Badge className="bg-success text-success-foreground gap-1"><MapPin className="h-3 w-3" />Dispo local</Badge>
+                            ) : avail!.globalOk ? (
+                              <Badge variant="outline" className="gap-1 border-warning text-warning"><MapPinOff className="h-3 w-3" />Dispo autre ville</Badge>
+                            ) : (
+                              <Badge variant="outline" className="gap-1 border-destructive text-destructive"><Clock className="h-3 w-3" />En attente stock</Badge>
+                            )
+                          ) : local ? (
                             <Badge className="bg-success text-success-foreground gap-1"><MapPin className="h-3 w-3" />Local</Badge>
                           ) : (
                             <Badge variant="outline" className="gap-1 border-warning text-warning"><MapPinOff className="h-3 w-3" />Autre ville</Badge>
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-1">
-                            {o.status === "pending" && (
+                          <div className="flex justify-end gap-1 flex-wrap">
+                            {o.is_preorder && o.status === "pending" && (
+                              <>
+                                <Button size="sm" disabled={busyId === o.id || !avail!.globalOk}
+                                  onClick={() => act(o.id, "confirm")}
+                                  title={avail!.globalOk ? "Valider la pré-commande" : "Stock insuffisant"}>
+                                  <PackageCheck className="h-4 w-4 mr-1" />Valider
+                                </Button>
+                                <Button size="sm" variant="ghost" disabled={busyId === o.id} onClick={() => act(o.id, "cancel")}><XCircle className="h-4 w-4 mr-1" />Annuler</Button>
+                              </>
+                            )}
+                            {!o.is_preorder && o.status === "pending" && (
                               <>
                                 <Button size="sm" variant="outline" disabled={busyId === o.id} onClick={() => act(o.id, "paid")}><CheckCircle2 className="h-4 w-4 mr-1" />Payée</Button>
                                 <Button size="sm" variant="ghost" disabled={busyId === o.id} onClick={() => act(o.id, "cancel")}><XCircle className="h-4 w-4 mr-1" />Annuler</Button>
@@ -223,6 +250,7 @@ function DashboardPage() {
                       </TableRow>
                     );
                   })}
+
                 </TableBody>
               </Table>
             </div>
