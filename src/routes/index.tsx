@@ -33,6 +33,7 @@ function OrderPage() {
   const [cities, setCities] = useState<City[]>([]);
   const [stock, setStock] = useState<Stock[]>([]);
   const [prices, setPrices] = useState<Price[]>([]);
+  const [images, setImages] = useState<Image[]>([]);
   const [customerName, setCustomerName] = useState("");
   const [cityId, setCityId] = useState<string>("");
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -41,14 +42,16 @@ function OrderPage() {
   const [loaded, setLoaded] = useState(false);
 
   const refresh = async () => {
-    const [c, s, p] = await Promise.all([
+    const [c, s, p, img] = await Promise.all([
       supabase.from("cities").select("id,name").order("name"),
       supabase.from("city_stock").select("type,color,size,quantity"),
-      supabase.from("product_prices").select("type,price,image_url"),
+      supabase.from("product_prices").select("type,price"),
+      supabase.from("product_images").select("type,color,image_url"),
     ]);
     setCities(c.data ?? []);
     setStock((s.data ?? []) as Stock[]);
     setPrices((p.data ?? []) as Price[]);
+    setImages((img.data ?? []) as Image[]);
     setLoaded(true);
   };
   useEffect(() => { refresh(); }, []);
@@ -64,7 +67,8 @@ function OrderPage() {
   }, [stock]);
 
   const priceOf = (t: ProductType) => prices.find((p) => p.type === t)?.price ?? 0;
-  const imageOf = (t: ProductType) => prices.find((p) => p.type === t)?.image_url ?? null;
+  const imageOf = (t: ProductType, c: ProductColor) =>
+    images.find((i) => i.type === t && i.color === c)?.image_url ?? null;
 
   // Available combinations grouped by (type,color)
   const cards = useMemo(() => {
