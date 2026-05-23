@@ -134,18 +134,28 @@ function DashboardPage() {
           <h1 className="text-3xl font-display font-semibold">Tableau de bord</h1>
           <p className="text-sm text-muted-foreground">{isSuper ? "Vue superviseur — toutes les villes" : "Vue vendeur — vos villes assignées"}</p>
         </div>
-        {isSuper && (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Filtrer</span>
-            <Select value={filterCity} onValueChange={setFilterCity}>
-              <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
+        {(isSuper || isVendor) && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <Select value={filterKind} onValueChange={(v) => setFilterKind(v as any)}>
+              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les villes</SelectItem>
-                {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                <SelectItem value="all">Tout afficher</SelectItem>
+                <SelectItem value="orders">Commandes</SelectItem>
+                <SelectItem value="preorders">Pré-commandes</SelectItem>
               </SelectContent>
             </Select>
+            {isSuper && (
+              <Select value={filterCity} onValueChange={setFilterCity}>
+                <SelectTrigger className="w-56"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Toutes les villes</SelectItem>
+                  {cities.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            )}
           </div>
         )}
+
       </header>
 
       <div className="grid sm:grid-cols-3 gap-4">
