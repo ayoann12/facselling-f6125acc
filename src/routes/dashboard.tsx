@@ -82,7 +82,7 @@ function DashboardPage() {
 
   const cityName = (id: string) => cities.find((c) => c.id === id)?.name ?? "—";
 
-  // Check if order can be fulfilled locally (current city stock covers each item)
+  // Local = stock came only from this city. N/A for unconfirmed preorders.
   const isLocal = (order: OrderRow) => {
     const orderItems = items.filter((it) => it.order_id === order.id);
     if (orderItems.length === 0) return true;
@@ -92,14 +92,37 @@ function DashboardPage() {
     });
   };
 
-  const act = async (id: string, action: "paid" | "delivered" | "cancel") => {
+  // For a preorder: can it be fulfilled now? compute coverage from current stock.
+  const preorderAvailability = (order: OrderRow) => {
+    const orderItems = items.filter((it) => it.order_id === order.id);
+    let localOk = true; let globalOk = true;
+    for (const it of orderItems) {
+      const local = stock.filter((s) => s.city_id === order.city_id && s.type === it.type && s.color === it.color && s.size === it.size)
+        .reduce((a, s) => a + s.quantity, 0);
+      const global = stock.filter((s) => s.type === it.type && s.color === it.color && s.size === it.size)
+        .reduce((a, s) => a + s.quantity, 0);
+      if (local < it.quantity) localOk = false;
+      if (global < it.quantity) globalOk = false;
+    }
+    return { localOk, globalOk };
+  };
+
+  const act = async (id: string, action: "paid" | "delivered" | "cancel" | "confirm") => {
     setBusyId(id);
-    const rpc = action === "paid" ? "mark_paid" : action === "delivered" ? "mark_delivered" : "cancel_order";
+    const rpc = action === "paid" ? "mark_paid"
+      : action === "delivered" ? "mark_delivered"
+      : action === "confirm" ? "confirm_preorder"
+      : "cancel_order";
     const { error } = await supabase.rpc(rpc as any, { _order_id: id });
     setBusyId(null);
-    if (error) toast.error("Action impossible", { description: error.message });
-    else { toast.success("Commande mise à jour"); refresh(); }
+    if (error) {
+      const msg = error.message?.includes("Stock insuffisant")
+        ? "Stock global insuffisant pour valider cette pré-commande."
+        : error.message;
+      toast.error("Action impossible", { description: msg });
+    } else { toast.success("Commande mise à jour"); refresh(); }
   };
+
 
   if (loading || !user) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground"><Loader2 className="inline animate-spin mr-2" />Chargement…</div>;
   if (!isVendor && !isSuper) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Aucun rôle attribué. Contactez l'administrateur.</div>;
