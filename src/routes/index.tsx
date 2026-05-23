@@ -144,7 +144,7 @@ function OrderPage() {
 
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
             {cards.map(({ type, color, sizes }) => (
-              <ProductCard key={`${type}-${color}`} type={type} color={color} sizes={sizes} price={priceOf(type)} image={imageOf(type)}
+              <ProductCard key={`${type}-${color}`} type={type} color={color} sizes={sizes} price={priceOf(type)} image={imageOf(type, color)}
                 onAdd={(size, qty) => {
                   setCart((cur) => {
                     const idx = cur.findIndex((l) => l.type === type && l.color === color && l.size === size);
