@@ -1,7 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import logo from "@/assets/logo-vies-transformees.png";
+
+
 
 export function Header() {
   const { user, roles, signOut } = useAuth();
@@ -14,9 +17,10 @@ export function Header() {
     <header className="border-b border-border bg-background/80 backdrop-blur sticky top-0 z-40">
       <div className="container mx-auto flex items-center justify-between px-4 h-16">
         <Link to="/" className="flex items-center gap-2 font-display font-semibold text-lg text-foreground">
-          <ShoppingBag className="h-5 w-5 text-accent" />
-          CVT eShop
+          <img src={logo} alt="Vies Transformées" className="h-9 w-9 object-contain" />
+          <span>Vies Transformées</span>
         </Link>
+
         <nav className="flex items-center gap-1">
           <Link to="/" className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition" activeProps={{ className: "px-3 py-2 text-sm font-medium text-foreground" }}>
             Commander
