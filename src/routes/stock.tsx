@@ -89,10 +89,15 @@ function StockPage() {
     if (error) toast.error(error.message); else toast.success("Prix mis à jour");
     refresh();
   };
-  const savePriceImage = async (t: ProductType, image_url: string) => {
-    const { error } = await supabase.from("product_prices").update({ image_url, updated_at: new Date().toISOString() }).eq("type", t);
+  const saveImage = async (t: ProductType, col: ProductColor, image_url: string) => {
+    const { error } = await supabase
+      .from("product_images")
+      .upsert({ type: t, color: col, image_url: image_url || null, updated_at: new Date().toISOString() }, { onConflict: "type,color" });
     if (error) toast.error(error.message); else { toast.success("Image mise à jour"); refresh(); }
   };
+
+  const imageOf = (t: ProductType, col: ProductColor) =>
+    images.find((i) => i.type === t && i.color === col)?.image_url ?? "";
 
   if (loading || !user) return <div className="container mx-auto px-4 py-20 text-center"><Loader2 className="inline animate-spin mr-2" />Chargement…</div>;
   if (!isSuper) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Accès réservé aux superviseurs.</div>;
@@ -105,24 +110,38 @@ function StockPage() {
       </header>
 
       <Card>
-        <CardHeader><CardTitle className="font-display">Prix et visuels</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="font-display">Prix par type</CardTitle></CardHeader>
         <CardContent className="grid sm:grid-cols-2 gap-4">
           {prices.map((p) => (
             <div key={p.type} className="space-y-2 border border-border rounded-md p-4">
               <h3 className="font-semibold">{TYPE_LABEL[p.type]}</h3>
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
-                  <label className="text-xs text-muted-foreground">Prix unitaire (MAD)</label>
-                  <Input type="number" min={0} step="0.01" defaultValue={Number(p.price)}
-                    onBlur={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v) && v !== Number(p.price)) savePrice(p.type, v); }} />
-                </div>
+              <label className="text-xs text-muted-foreground">Prix unitaire (MAD)</label>
+              <Input type="number" min={0} step="0.01" defaultValue={Number(p.price)}
+                onBlur={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v) && v !== Number(p.price)) savePrice(p.type, v); }} />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="font-display">Visuels par type et couleur</CardTitle></CardHeader>
+        <CardContent className="space-y-6">
+          {PRODUCT_TYPES.map((t) => (
+            <div key={t}>
+              <h3 className="font-display font-semibold mb-3">{TYPE_LABEL[t]}</h3>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {COLORS.map((c) => {
+                  const url = imageOf(t, c);
+                  return (
+                    <div key={c} className="space-y-2 border border-border rounded-md p-3">
+                      <div className="text-sm font-medium">{COLOR_LABEL[c]}</div>
+                      <Input defaultValue={url} placeholder="https://…"
+                        onBlur={(e) => { if (e.target.value !== url) saveImage(t, c, e.target.value); }} />
+                      {url && <img src={url} alt={`${t} ${c}`} className="h-24 w-24 object-cover rounded" />}
+                    </div>
+                  );
+                })}
               </div>
-              <div>
-                <label className="text-xs text-muted-foreground">URL d'image</label>
-                <Input defaultValue={p.image_url ?? ""} placeholder="https://…"
-                  onBlur={(e) => { if (e.target.value !== (p.image_url ?? "")) savePriceImage(p.type, e.target.value); }} />
-              </div>
-              {p.image_url && <img src={p.image_url} alt={p.type} className="h-24 w-24 object-cover rounded" />}
             </div>
           ))}
         </CardContent>
