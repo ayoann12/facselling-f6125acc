@@ -1,7 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import logo from "@/assets/logo-vies-transformees.png";
+
 
 
 export function Header() {
