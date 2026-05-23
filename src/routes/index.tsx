@@ -25,7 +25,8 @@ export const Route = createFileRoute("/")({
 
 type City = { id: string; name: string };
 type Stock = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number };
-type Price = { type: ProductType; price: number; image_url: string | null };
+type Price = { type: ProductType; price: number };
+type Image = { type: ProductType; color: ProductColor; image_url: string | null };
 type CartLine = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number };
 
 function OrderPage() {
