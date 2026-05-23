@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { formatMoney, TYPE_LABEL, COLOR_LABEL, ORDER_STATUS_LABEL } from "@/lib/catalog";
-import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2 } from "lucide-react";
+import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2, Clock, PackageCheck } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Tableau de bord — Commandes" }] }),
@@ -19,12 +19,14 @@ export const Route = createFileRoute("/dashboard")({
 type City = { id: string; name: string };
 type OrderRow = {
   id: string; customer_name: string; city_id: string; status: string; total: number; created_at: string;
+  is_preorder: boolean;
 };
 type ItemRow = {
   id: string; order_id: string; type: string; color: string; size: string; quantity: number; unit_price: number;
   stock_sources: Record<string, number>;
 };
 type StockRow = { city_id: string; type: string; color: string; size: string; quantity: number };
+
 
 function DashboardPage() {
   const { user, roles, loading } = useAuth();
