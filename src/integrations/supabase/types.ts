@@ -151,29 +151,24 @@ export type Database = {
       }
       product_images: {
         Row: {
-          color: string
+          color: Database["public"]["Enums"]["product_color"]
           image_url: string | null
           type: Database["public"]["Enums"]["product_type"]
+          updated_at: string
         }
         Insert: {
-          color: string
+          color: Database["public"]["Enums"]["product_color"]
           image_url?: string | null
           type: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
         }
         Update: {
-          color?: string
+          color?: Database["public"]["Enums"]["product_color"]
           image_url?: string | null
           type?: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "product_images_type_fkey"
-            columns: ["type"]
-            isOneToOne: false
-            referencedRelation: "product_prices"
-            referencedColumns: ["type"]
-          },
-        ]
+        Relationships: []
       }
       product_prices: {
         Row: {
