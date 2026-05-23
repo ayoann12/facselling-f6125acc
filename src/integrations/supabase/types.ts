@@ -149,21 +149,39 @@ export type Database = {
           },
         ]
       }
+      product_images: {
+        Row: {
+          color: Database["public"]["Enums"]["product_color"]
+          image_url: string | null
+          type: Database["public"]["Enums"]["product_type"]
+          updated_at: string
+        }
+        Insert: {
+          color: Database["public"]["Enums"]["product_color"]
+          image_url?: string | null
+          type: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
+        }
+        Update: {
+          color?: Database["public"]["Enums"]["product_color"]
+          image_url?: string | null
+          type?: Database["public"]["Enums"]["product_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       product_prices: {
         Row: {
-          image_url: string | null
           price: number
           type: Database["public"]["Enums"]["product_type"]
           updated_at: string
         }
         Insert: {
-          image_url?: string | null
           price?: number
           type: Database["public"]["Enums"]["product_type"]
           updated_at?: string
         }
         Update: {
-          image_url?: string | null
           price?: number
           type?: Database["public"]["Enums"]["product_type"]
           updated_at?: string

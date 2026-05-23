@@ -25,13 +25,15 @@ export const Route = createFileRoute("/")({
 
 type City = { id: string; name: string };
 type Stock = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number };
-type Price = { type: ProductType; price: number; image_url: string | null };
+type Price = { type: ProductType; price: number };
+type Image = { type: ProductType; color: ProductColor; image_url: string | null };
 type CartLine = { type: ProductType; color: ProductColor; size: ProductSize; quantity: number };
 
 function OrderPage() {
   const [cities, setCities] = useState<City[]>([]);
   const [stock, setStock] = useState<Stock[]>([]);
   const [prices, setPrices] = useState<Price[]>([]);
+  const [images, setImages] = useState<Image[]>([]);
   const [customerName, setCustomerName] = useState("");
   const [cityId, setCityId] = useState<string>("");
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -40,14 +42,16 @@ function OrderPage() {
   const [loaded, setLoaded] = useState(false);
 
   const refresh = async () => {
-    const [c, s, p] = await Promise.all([
+    const [c, s, p, img] = await Promise.all([
       supabase.from("cities").select("id,name").order("name"),
       supabase.from("city_stock").select("type,color,size,quantity"),
-      supabase.from("product_prices").select("type,price,image_url"),
+      supabase.from("product_prices").select("type,price"),
+      supabase.from("product_images").select("type,color,image_url"),
     ]);
     setCities(c.data ?? []);
     setStock((s.data ?? []) as Stock[]);
     setPrices((p.data ?? []) as Price[]);
+    setImages((img.data ?? []) as Image[]);
     setLoaded(true);
   };
   useEffect(() => { refresh(); }, []);
@@ -63,7 +67,8 @@ function OrderPage() {
   }, [stock]);
 
   const priceOf = (t: ProductType) => prices.find((p) => p.type === t)?.price ?? 0;
-  const imageOf = (t: ProductType) => prices.find((p) => p.type === t)?.image_url ?? null;
+  const imageOf = (t: ProductType, c: ProductColor) =>
+    images.find((i) => i.type === t && i.color === c)?.image_url ?? null;
 
   // Available combinations grouped by (type,color)
   const cards = useMemo(() => {
@@ -139,7 +144,7 @@ function OrderPage() {
 
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
             {cards.map(({ type, color, sizes }) => (
-              <ProductCard key={`${type}-${color}`} type={type} color={color} sizes={sizes} price={priceOf(type)} image={imageOf(type)}
+              <ProductCard key={`${type}-${color}`} type={type} color={color} sizes={sizes} price={priceOf(type)} image={imageOf(type, color)}
                 onAdd={(size, qty) => {
                   setCart((cur) => {
                     const idx = cur.findIndex((l) => l.type === type && l.color === color && l.size === size);
