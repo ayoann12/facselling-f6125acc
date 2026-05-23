@@ -65,9 +65,13 @@ function DashboardPage() {
   useEffect(() => { if (user) refresh(); }, [user]);
 
   const visibleOrders = useMemo(() => {
-    if (filterCity === "all") return orders;
-    return orders.filter((o) => o.city_id === filterCity);
-  }, [orders, filterCity]);
+    let list = orders;
+    if (filterCity !== "all") list = list.filter((o) => o.city_id === filterCity);
+    if (filterKind === "orders") list = list.filter((o) => !o.is_preorder);
+    if (filterKind === "preorders") list = list.filter((o) => o.is_preorder);
+    return list;
+  }, [orders, filterCity, filterKind]);
+
 
   const finance = useMemo(() => {
     const list = visibleOrders;
