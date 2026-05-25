@@ -294,9 +294,19 @@ export type Database = {
     Enums: {
       app_role: "admin" | "supervisor" | "vendor"
       order_status: "pending" | "paid" | "delivered" | "cancelled"
-      product_color: "white" | "black" | "yellow" | "blue"
-      product_size: "S" | "M" | "L" | "XL" | "XXL"
-      product_type: "polo" | "tshirt"
+      product_color: "white" | "black" | "yellow" | "blue" | "none"
+      product_size:
+        | "S"
+        | "M"
+        | "L"
+        | "XL"
+        | "XXL"
+        | "1-2"
+        | "3-4"
+        | "5-6"
+        | "7-8"
+        | "9-11"
+      product_type: "polo" | "tshirt" | "kid_tshirt"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -426,9 +436,20 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "supervisor", "vendor"],
       order_status: ["pending", "paid", "delivered", "cancelled"],
-      product_color: ["white", "black", "yellow", "blue"],
-      product_size: ["S", "M", "L", "XL", "XXL"],
-      product_type: ["polo", "tshirt"],
+      product_color: ["white", "black", "yellow", "blue", "none"],
+      product_size: [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL",
+        "1-2",
+        "3-4",
+        "5-6",
+        "7-8",
+        "9-11",
+      ],
+      product_type: ["polo", "tshirt", "kid_tshirt"],
     },
   },
 } as const

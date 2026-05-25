@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Trash2, ShoppingCart, Plus, Clock } from "lucide-react";
 import { toast } from "sonner";
 import {
-  PRODUCT_TYPES, COLORS, SIZES, TYPE_LABEL, COLOR_LABEL, COLOR_HEX,
+  PRODUCT_TYPES, TYPE_LABEL, COLOR_LABEL, COLOR_HEX, sizesForType, colorsForType,
   formatMoney, type ProductType, type ProductColor, type ProductSize,
 } from "@/lib/catalog";
 
@@ -77,8 +77,8 @@ function OrderPage() {
       hasAnyStock: boolean;
     }> = [];
     for (const t of PRODUCT_TYPES) {
-      for (const c of COLORS) {
-        const sizes = SIZES.map((sz) => {
+      for (const c of colorsForType(t)) {
+        const sizes = sizesForType(t).map((sz) => {
           const total = globalStock.get(`${t}|${c}|${sz}`) ?? 0;
           const reserved = cart
             .filter((l) => !l.preorder && l.type === t && l.color === c && l.size === sz)
@@ -278,20 +278,23 @@ function ProductCard({ type, color, sizes, hasAnyStock, price, image, onAdd }: {
   const isPreorderSelection = !!selected && selected.remaining === 0;
   const max = isPreorderSelection ? 99 : (selected?.remaining ?? 0);
 
+  const noColor = color === "none";
   return (
     <Card className="overflow-hidden shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-elegant)] transition">
-      <div className="aspect-square relative" style={{ background: color === "white" ? "#f3f4f6" : COLOR_HEX[color] + "22" }}>
+      <div className="aspect-square relative" style={{ background: noColor ? "#f3f4f6" : color === "white" ? "#f3f4f6" : COLOR_HEX[color] + "22" }}>
         {image ? (
-          <img src={image} alt={`${TYPE_LABEL[type]} ${COLOR_LABEL[color]}`} className="w-full h-full object-cover" loading="lazy" />
+          <img src={image} alt={`${TYPE_LABEL[type]} ${noColor ? "" : COLOR_LABEL[color]}`} className="w-full h-full object-cover" loading="lazy" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="h-28 w-28 rounded-full border-4 border-foreground/10" style={{ background: COLOR_HEX[color] }} />
           </div>
         )}
-        <div className="absolute top-3 left-3 flex items-center gap-2">
-          <span className="inline-block h-4 w-4 rounded-full ring-2 ring-white shadow" style={{ background: COLOR_HEX[color] }} />
-          <Badge className="bg-background/90 text-foreground">{COLOR_LABEL[color]}</Badge>
-        </div>
+        {!noColor && (
+          <div className="absolute top-3 left-3 flex items-center gap-2">
+            <span className="inline-block h-4 w-4 rounded-full ring-2 ring-white shadow" style={{ background: COLOR_HEX[color] }} />
+            <Badge className="bg-background/90 text-foreground">{COLOR_LABEL[color]}</Badge>
+          </div>
+        )}
         <div className="absolute top-3 right-3">
           {hasAnyStock ? (
             <Badge className="bg-success text-success-foreground">En stock</Badge>
