@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { PRODUCT_TYPES, COLORS, SIZES, TYPE_LABEL, COLOR_LABEL, type ProductType, type ProductColor, type ProductSize } from "@/lib/catalog";
+import { PRODUCT_TYPES, TYPE_LABEL, COLOR_LABEL, sizesForType, colorsForType, type ProductType, type ProductColor, type ProductSize } from "@/lib/catalog";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/stock")({
@@ -130,7 +130,7 @@ function StockPage() {
             <div key={t}>
               <h3 className="font-display font-semibold mb-3">{TYPE_LABEL[t]}</h3>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {COLORS.map((c) => {
+                {colorsForType(t).map((c) => {
                   const url = imageOf(t, c);
                   return (
                     <div key={c} className="space-y-2 border border-border rounded-md p-3">
@@ -163,7 +163,10 @@ function StockPage() {
         <CardContent>
           {cities.length === 0 ? <p className="text-sm text-muted-foreground">Aucune ville. Demandez à l'admin d'en créer.</p> : !cityId ? <p className="text-sm text-muted-foreground">Choisissez une ville.</p> : (
             <div className="space-y-6">
-              {PRODUCT_TYPES.map((t) => (
+              {PRODUCT_TYPES.map((t) => {
+                const typeSizes = sizesForType(t);
+                const typeColors = colorsForType(t);
+                return (
                 <div key={t}>
                   <h3 className="font-display font-semibold mb-2">{TYPE_LABEL[t]}</h3>
                   <div className="overflow-x-auto">
@@ -171,14 +174,14 @@ function StockPage() {
                       <TableHeader>
                         <TableRow>
                           <TableHead>Couleur</TableHead>
-                          {SIZES.map((s) => <TableHead key={s} className="text-center">{s}</TableHead>)}
+                          {typeSizes.map((s) => <TableHead key={s} className="text-center">{s}</TableHead>)}
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {COLORS.map((c) => (
+                        {typeColors.map((c) => (
                           <TableRow key={c}>
                             <TableCell className="font-medium">{COLOR_LABEL[c]}</TableCell>
-                            {SIZES.map((s) => {
+                            {typeSizes.map((s) => {
                               const k = keyOf(t, c, s);
                               const g = globalStockMap.get(k) ?? 0;
                               return (
@@ -196,7 +199,8 @@ function StockPage() {
                     </Table>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>

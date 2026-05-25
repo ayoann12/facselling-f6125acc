@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Trash2, ShoppingCart, Plus, Clock } from "lucide-react";
 import { toast } from "sonner";
 import {
-  PRODUCT_TYPES, COLORS, SIZES, TYPE_LABEL, COLOR_LABEL, COLOR_HEX,
+  PRODUCT_TYPES, TYPE_LABEL, COLOR_LABEL, COLOR_HEX, sizesForType, colorsForType,
   formatMoney, type ProductType, type ProductColor, type ProductSize,
 } from "@/lib/catalog";
 
@@ -77,8 +77,8 @@ function OrderPage() {
       hasAnyStock: boolean;
     }> = [];
     for (const t of PRODUCT_TYPES) {
-      for (const c of COLORS) {
-        const sizes = SIZES.map((sz) => {
+      for (const c of colorsForType(t)) {
+        const sizes = sizesForType(t).map((sz) => {
           const total = globalStock.get(`${t}|${c}|${sz}`) ?? 0;
           const reserved = cart
             .filter((l) => !l.preorder && l.type === t && l.color === c && l.size === sz)
