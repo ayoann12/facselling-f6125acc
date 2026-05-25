@@ -1,6 +1,6 @@
 export const PRODUCT_TYPES = ["polo", "tshirt"] as const;
 export const COLORS = ["white", "black", "yellow", "blue"] as const;
-export const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"] as const;
+export const SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 export type ProductColor = (typeof COLORS)[number];
