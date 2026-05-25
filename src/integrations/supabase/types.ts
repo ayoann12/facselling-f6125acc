@@ -295,7 +295,7 @@ export type Database = {
       app_role: "admin" | "supervisor" | "vendor"
       order_status: "pending" | "paid" | "delivered" | "cancelled"
       product_color: "white" | "black" | "yellow" | "blue"
-      product_size: "XS" | "S" | "M" | "L" | "XL" | "XXL" | "XXXL"
+      product_size: "S" | "M" | "L" | "XL" | "XXL"
       product_type: "polo" | "tshirt"
     }
     CompositeTypes: {
@@ -427,7 +427,7 @@ export const Constants = {
       app_role: ["admin", "supervisor", "vendor"],
       order_status: ["pending", "paid", "delivered", "cancelled"],
       product_color: ["white", "black", "yellow", "blue"],
-      product_size: ["XS", "S", "M", "L", "XL", "XXL", "XXXL"],
+      product_size: ["S", "M", "L", "XL", "XXL"],
       product_type: ["polo", "tshirt"],
     },
   },
