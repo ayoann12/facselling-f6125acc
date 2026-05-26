@@ -306,7 +306,14 @@ export type Database = {
         | "5-6"
         | "7-8"
         | "9-11"
-      product_type: "polo" | "tshirt" | "kid_tshirt"
+        | "unique"
+      product_type:
+        | "polo"
+        | "tshirt"
+        | "kid_tshirt"
+        | "tote_bag"
+        | "cap"
+        | "agenda"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -448,8 +455,16 @@ export const Constants = {
         "5-6",
         "7-8",
         "9-11",
+        "unique",
       ],
-      product_type: ["polo", "tshirt", "kid_tshirt"],
+      product_type: [
+        "polo",
+        "tshirt",
+        "kid_tshirt",
+        "tote_bag",
+        "cap",
+        "agenda",
+      ],
     },
   },
 } as const
