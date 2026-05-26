@@ -1,8 +1,9 @@
-export const PRODUCT_TYPES = ["polo", "tshirt", "kid_tshirt"] as const;
+export const PRODUCT_TYPES = ["polo", "tshirt", "kid_tshirt", "tote_bag", "cap", "agenda"] as const;
 export const COLORS = ["white", "black", "yellow", "blue"] as const;
 export const ADULT_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 export const KID_SIZES = ["1-2", "3-4", "5-6", "7-8", "9-11"] as const;
-export const SIZES = [...ADULT_SIZES, ...KID_SIZES] as const;
+export const UNIQUE_SIZES = ["unique"] as const;
+export const SIZES = [...ADULT_SIZES, ...KID_SIZES, ...UNIQUE_SIZES] as const;
 
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 export type ProductColor = "white" | "black" | "yellow" | "blue" | "none";
@@ -12,6 +13,9 @@ export const TYPE_LABEL: Record<ProductType, string> = {
   polo: "Polo",
   tshirt: "T-shirt",
   kid_tshirt: "T-shirt enfant",
+  tote_bag: "Tote bag",
+  cap: "Casquette",
+  agenda: "Agenda",
 };
 export const COLOR_LABEL: Record<ProductColor, string> = {
   white: "Blanc",
@@ -28,11 +32,17 @@ export const COLOR_HEX: Record<ProductColor, string> = {
   none: "#e5e7eb",
 };
 
-export const sizesForType = (t: ProductType): readonly ProductSize[] =>
-  t === "kid_tshirt" ? KID_SIZES : ADULT_SIZES;
+const SINGLE_VARIANT_TYPES: ReadonlySet<ProductType> = new Set(["kid_tshirt", "tote_bag", "cap", "agenda"]);
+const NO_COLOR_TYPES: ReadonlySet<ProductType> = new Set(["kid_tshirt", "tote_bag", "cap", "agenda"]);
+
+export const sizesForType = (t: ProductType): readonly ProductSize[] => {
+  if (t === "kid_tshirt") return KID_SIZES;
+  if (SINGLE_VARIANT_TYPES.has(t)) return UNIQUE_SIZES;
+  return ADULT_SIZES;
+};
 
 export const colorsForType = (t: ProductType): readonly ProductColor[] =>
-  t === "kid_tshirt" ? (["none"] as const) : COLORS;
+  NO_COLOR_TYPES.has(t) ? (["none"] as const) : COLORS;
 
 export const CURRENCY = "MAD";
 export const formatMoney = (n: number) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${CURRENCY}`;
