@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { PRODUCT_TYPES, TYPE_LABEL, COLOR_LABEL, sizesForType, colorsForType, type ProductType, type ProductColor, type ProductSize } from "@/lib/catalog";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload, Download } from "lucide-react";
+import { useRef } from "react";
 
 export const Route = createFileRoute("/stock")({
   head: () => ({ meta: [{ title: "Gestion du stock" }] }),
