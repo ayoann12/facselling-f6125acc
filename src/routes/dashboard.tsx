@@ -124,6 +124,39 @@ function DashboardPage() {
     } else { toast.success("Commande mise à jour"); refresh(); }
   };
 
+  const exportXlsx = () => {
+    const ordersSheet = visibleOrders.map((o) => ({
+      Date: new Date(o.created_at).toLocaleString("fr-FR"),
+      Client: o.customer_name,
+      Ville: cityName(o.city_id),
+      Type: o.is_preorder ? "Pré-commande" : "Commande",
+      Statut: ORDER_STATUS_LABEL[o.status] ?? o.status,
+      Total: Number(o.total),
+    }));
+    const itemsSheet = visibleOrders.flatMap((o) =>
+      items.filter((i) => i.order_id === o.id).map((i) => ({
+        Date: new Date(o.created_at).toLocaleString("fr-FR"),
+        Client: o.customer_name,
+        Ville: cityName(o.city_id),
+        Type: o.is_preorder ? "Pré-commande" : "Commande",
+        Statut: ORDER_STATUS_LABEL[o.status] ?? o.status,
+        Article: TYPE_LABEL[i.type as keyof typeof TYPE_LABEL] ?? i.type,
+        Couleur: COLOR_LABEL[i.color as keyof typeof COLOR_LABEL] ?? i.color,
+        Taille: i.size,
+        Quantité: i.quantity,
+        "Prix unitaire": Number(i.unit_price),
+        "Total ligne": Number(i.unit_price) * i.quantity,
+      }))
+    );
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ordersSheet), "Commandes");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(itemsSheet), "Détails articles");
+    const cityPart = filterCity === "all" ? "toutes-villes" : cityName(filterCity).toLowerCase().replace(/\s+/g, "-");
+    const kindPart = filterKind === "all" ? "tout" : filterKind;
+    const date = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `commandes-${kindPart}-${cityPart}-${date}.xlsx`);
+  };
+
 
   if (loading || !user) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground"><Loader2 className="inline animate-spin mr-2" />Chargement…</div>;
   if (!isVendor && !isSuper) return <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Aucun rôle attribué. Contactez l'administrateur.</div>;
