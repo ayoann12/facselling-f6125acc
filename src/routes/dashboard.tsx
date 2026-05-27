@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { formatMoney, TYPE_LABEL, COLOR_LABEL, ORDER_STATUS_LABEL } from "@/lib/catalog";
-import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2, Clock, PackageCheck } from "lucide-react";
+import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2, Clock, PackageCheck, FileDown } from "lucide-react";
+import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Tableau de bord — Commandes" }] }),
