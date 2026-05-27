@@ -187,6 +187,9 @@ function DashboardPage() {
                 </SelectContent>
               </Select>
             )}
+            <Button variant="outline" size="sm" onClick={exportXlsx} disabled={visibleOrders.length === 0}>
+              <FileDown className="h-4 w-4 mr-1" />Exporter XLSX
+            </Button>
           </div>
         )}
 
