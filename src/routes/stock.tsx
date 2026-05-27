@@ -208,9 +208,17 @@ function StockPage() {
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
           <CardTitle className="font-display">Stock par ville</CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); }} />
+            <Button variant="outline" size="sm" onClick={downloadTemplate} title="Télécharger un modèle CSV">
+              <Download className="h-4 w-4 mr-1" />Modèle CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={importing}>
+              <Upload className="h-4 w-4 mr-1" />{importing ? "Import…" : "Importer CSV"}
+            </Button>
             <Select value={cityId} onValueChange={(v) => { setCityId(v); setEdits({}); }}>
               <SelectTrigger className="w-56"><SelectValue placeholder="Choisissez une ville" /></SelectTrigger>
               <SelectContent>
