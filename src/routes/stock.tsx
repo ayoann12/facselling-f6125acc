@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { PRODUCT_TYPES, TYPE_LABEL, COLOR_LABEL, sizesForType, colorsForType, type ProductType, type ProductColor, type ProductSize } from "@/lib/catalog";
-import { Loader2 } from "lucide-react";
+import { Loader2, Upload, Download } from "lucide-react";
+import { useRef } from "react";
 
 export const Route = createFileRoute("/stock")({
   head: () => ({ meta: [{ title: "Gestion du stock" }] }),
@@ -31,6 +32,8 @@ function StockPage() {
   const [saving, setSaving] = useState(false);
   const [prices, setPrices] = useState<{ type: ProductType; price: number }[]>([]);
   const [images, setImages] = useState<{ type: ProductType; color: ProductColor; image_url: string | null }[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [user, loading, navigate]);
 
@@ -96,6 +99,63 @@ function StockPage() {
     if (error) toast.error(error.message); else { toast.success("Image mise à jour"); refresh(); }
   };
 
+  const downloadTemplate = () => {
+    const header = "ville,type,couleur,taille,quantite";
+    const sampleCity = cities[0]?.name ?? "Casablanca";
+    const lines = [header];
+    for (const t of PRODUCT_TYPES) {
+      for (const c of colorsForType(t)) {
+        for (const s of sizesForType(t)) lines.push(`${sampleCity},${t},${c},${s},0`);
+      }
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "stock-template.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const importCsv = async (file: File) => {
+    setImporting(true);
+    try {
+      const text = await file.text();
+      const rows = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (rows.length < 2) throw new Error("Fichier vide");
+      const header = rows[0].toLowerCase().split(/[,;]/).map((h) => h.trim());
+      const idx = (k: string) => header.findIndex((h) => h === k);
+      const iCity = idx("ville"), iType = idx("type"), iColor = idx("couleur"), iSize = idx("taille"), iQty = idx("quantite");
+      if ([iCity, iType, iColor, iSize, iQty].some((x) => x < 0)) {
+        throw new Error("Entêtes requis: ville,type,couleur,taille,quantite");
+      }
+      const cityByName = new Map(cities.map((c) => [c.name.toLowerCase().trim(), c.id]));
+      const upserts: StockRow[] = [];
+      const errors: string[] = [];
+      for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].split(/[,;]/).map((c) => c.trim());
+        const cityName = cells[iCity];
+        const cid = cityByName.get(cityName?.toLowerCase());
+        if (!cid) { errors.push(`L${i + 1}: ville inconnue "${cityName}"`); continue; }
+        const t = cells[iType] as ProductType;
+        const c = cells[iColor] as ProductColor;
+        const s = cells[iSize] as ProductSize;
+        const q = parseInt(cells[iQty]);
+        if (isNaN(q) || q < 0) { errors.push(`L${i + 1}: quantité invalide`); continue; }
+        upserts.push({ city_id: cid, type: t, color: c, size: s, quantity: q });
+      }
+      if (upserts.length === 0) throw new Error("Aucune ligne valide");
+      const { error } = await supabase.from("city_stock").upsert(upserts, { onConflict: "city_id,type,color,size" });
+      if (error) throw error;
+      toast.success(`${upserts.length} lignes importées${errors.length ? ` · ${errors.length} ignorées` : ""}`);
+      if (errors.length) console.warn("Import errors:", errors);
+      refresh();
+    } catch (e: any) {
+      toast.error("Import échoué", { description: e.message });
+    } finally {
+      setImporting(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   const imageOf = (t: ProductType, col: ProductColor) =>
     images.find((i) => i.type === t && i.color === col)?.image_url ?? "";
 
@@ -148,9 +208,17 @@ function StockPage() {
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap">
           <CardTitle className="font-display">Stock par ville</CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <input ref={fileInputRef} type="file" accept=".csv,text/csv" className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); }} />
+            <Button variant="outline" size="sm" onClick={downloadTemplate} title="Télécharger un modèle CSV">
+              <Download className="h-4 w-4 mr-1" />Modèle CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={importing}>
+              <Upload className="h-4 w-4 mr-1" />{importing ? "Import…" : "Importer CSV"}
+            </Button>
             <Select value={cityId} onValueChange={(v) => { setCityId(v); setEdits({}); }}>
               <SelectTrigger className="w-56"><SelectValue placeholder="Choisissez une ville" /></SelectTrigger>
               <SelectContent>
