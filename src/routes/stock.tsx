@@ -32,6 +32,8 @@ function StockPage() {
   const [saving, setSaving] = useState(false);
   const [prices, setPrices] = useState<{ type: ProductType; price: number }[]>([]);
   const [images, setImages] = useState<{ type: ProductType; color: ProductColor; image_url: string | null }[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [user, loading, navigate]);
 
