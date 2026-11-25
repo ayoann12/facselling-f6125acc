@@ -314,6 +314,9 @@ export type Database = {
         | "tote_bag"
         | "cap"
         | "agenda"
+        | "crewneck_sweatshirt"
+        | "hooded_sweatshirt"
+        | "pin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -464,6 +467,9 @@ export const Constants = {
         "tote_bag",
         "cap",
         "agenda",
+        "crewneck_sweatshirt",
+        "hooded_sweatshirt",
+        "pin",
       ],
     },
   },
