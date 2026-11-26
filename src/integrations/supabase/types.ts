@@ -14,6 +14,181 @@ export type Database = {
   }
   public: {
     Tables: {
+      amad_city_stock: {
+        Row: {
+          city_id: string
+          color: string
+          id: string
+          product_type: string
+          quantity: number
+          size: string
+          updated_at: string
+        }
+        Insert: {
+          city_id: string
+          color: string
+          id?: string
+          product_type: string
+          quantity?: number
+          size: string
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          color?: string
+          id?: string
+          product_type?: string
+          quantity?: number
+          size?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "amad_city_stock_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "amad_city_stock_product_type_color_fkey"
+            columns: ["product_type", "color"]
+            isOneToOne: false
+            referencedRelation: "amad_product_variants"
+            referencedColumns: ["product_type", "color"]
+          },
+        ]
+      }
+      amad_order_items: {
+        Row: {
+          color: string
+          id: string
+          order_id: string
+          product_type: string
+          quantity: number
+          size: string
+          stock_sources: Json
+          unit_price: number
+        }
+        Insert: {
+          color: string
+          id?: string
+          order_id: string
+          product_type: string
+          quantity: number
+          size: string
+          stock_sources?: Json
+          unit_price: number
+        }
+        Update: {
+          color?: string
+          id?: string
+          order_id?: string
+          product_type?: string
+          quantity?: number
+          size?: string
+          stock_sources?: Json
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "amad_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "amad_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      amad_orders: {
+        Row: {
+          city_id: string
+          created_at: string
+          customer_name: string
+          id: string
+          is_preorder: boolean
+          status: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          city_id: string
+          created_at?: string
+          customer_name: string
+          id?: string
+          is_preorder?: boolean
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          city_id?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          is_preorder?: boolean
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "amad_orders_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      amad_product_prices: {
+        Row: {
+          price: number
+          product_type: string
+          updated_at: string
+        }
+        Insert: {
+          price?: number
+          product_type: string
+          updated_at?: string
+        }
+        Update: {
+          price?: number
+          product_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      amad_product_variants: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          image_url: string | null
+          is_active: boolean
+          product_type: string
+          updated_at: string
+        }
+        Insert: {
+          color: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          product_type: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          product_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cities: {
         Row: {
           created_at: string
@@ -267,6 +442,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      amad_can_manage_city: { Args: { _city_id: string }; Returns: boolean }
+      amad_cancel_order: { Args: { _order_id: string }; Returns: undefined }
+      amad_confirm_preorder: { Args: { _order_id: string }; Returns: undefined }
+      amad_mark_delivered: { Args: { _order_id: string }; Returns: undefined }
+      amad_mark_paid: { Args: { _order_id: string }; Returns: undefined }
+      amad_place_order: {
+        Args: { _city_id: string; _customer_name: string; _items: Json }
+        Returns: string
+      }
+      amad_place_preorder: {
+        Args: { _city_id: string; _customer_name: string; _items: Json }
+        Returns: string
+      }
       cancel_order: { Args: { _order_id: string }; Returns: undefined }
       confirm_preorder: { Args: { _order_id: string }; Returns: undefined }
       has_role: {
