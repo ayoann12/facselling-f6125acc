@@ -53,3 +53,24 @@ export const ORDER_STATUS_LABEL: Record<string, string> = {
   delivered: "Livrée",
   cancelled: "Annulée",
 };
+
+export const AMAD_PRODUCT_TYPES = ["crewneck_sweatshirt", "hooded_sweatshirt", "polo", "tshirt", "pin"] as const;
+export type AmadProductType = (typeof AMAD_PRODUCT_TYPES)[number];
+
+export const AMAD_PRODUCT_LABEL: Record<AmadProductType, string> = {
+  crewneck_sweatshirt: "Pull sans capuche",
+  hooded_sweatshirt: "Pull avec capuche",
+  polo: "Polo",
+  tshirt: "T-shirt",
+  pin: "Pin",
+};
+
+export const AMAD_CLOTHING_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
+export const AMAD_PIN_SIZE = "unique" as const;
+export const amadSizesForType = (type: AmadProductType): readonly string[] =>
+  type === "pin" ? [AMAD_PIN_SIZE] : AMAD_CLOTHING_SIZES;
+
+export const isAmadProductType = (value: string): value is AmadProductType =>
+  AMAD_PRODUCT_TYPES.includes(value as AmadProductType);
+
+export const AMAD_LOGO_URL = "/__l5e/assets-v1/517c8314-2d26-4244-8c2b-44999f82e17a/amad-logo.png";
