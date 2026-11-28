@@ -65,7 +65,7 @@ export const AMAD_PRODUCT_LABEL: Record<AmadProductType, string> = {
   pin: "Pin",
 };
 
-export const AMAD_CLOTHING_SIZES = ["S", "M", "L", "XL", "XXL"] as const;
+export const AMAD_CLOTHING_SIZES = ["S", "M", "L", "XL", "XXL", "3XL"] as const;
 export const AMAD_PIN_SIZE = "unique" as const;
 export const amadSizesForType = (type: AmadProductType): readonly string[] =>
   type === "pin" ? [AMAD_PIN_SIZE] : AMAD_CLOTHING_SIZES;

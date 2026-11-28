@@ -14,11 +14,11 @@ test("AMAD catalog contains the five event products", () => {
   ]);
 });
 
-test("AMAD clothing sizes run from S through XXL", () => {
-  expect(amadSizesForType("crewneck_sweatshirt")).toEqual(["S", "M", "L", "XL", "XXL"]);
-  expect(amadSizesForType("hooded_sweatshirt")).toEqual(["S", "M", "L", "XL", "XXL"]);
-  expect(amadSizesForType("polo")).toEqual(["S", "M", "L", "XL", "XXL"]);
-  expect(amadSizesForType("tshirt")).toEqual(["S", "M", "L", "XL", "XXL"]);
+test("AMAD clothing sizes run from S through 3XL", () => {
+  expect(amadSizesForType("crewneck_sweatshirt")).toEqual(["S", "M", "L", "XL", "XXL", "3XL"]);
+  expect(amadSizesForType("hooded_sweatshirt")).toEqual(["S", "M", "L", "XL", "XXL", "3XL"]);
+  expect(amadSizesForType("polo")).toEqual(["S", "M", "L", "XL", "XXL", "3XL"]);
+  expect(amadSizesForType("tshirt")).toEqual(["S", "M", "L", "XL", "XXL", "3XL"]);
 });
 
 test("pins have a single unique size", () => {
