@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from "@/components/ui/badge";
 import { Clock, Package, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { AMAD_PRODUCT_LABEL, amadSizesForType, formatMoney, type AmadProductType } from "@/lib/catalog";
+import { AMAD_LOGO_URL, AMAD_PRODUCT_LABEL, amadSizesForType, formatMoney, type AmadProductType } from "@/lib/catalog";
 
 type City = { id: string; name: string };
 type Variant = { id: string; product_type: AmadProductType; color: string; image_url: string | null };
@@ -132,9 +132,7 @@ export function AmadOrderPage() {
       <section className="bg-primary text-primary-foreground">
         <div className="container mx-auto flex flex-wrap items-center gap-5 px-4 py-8 md:py-10">
           <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-primary-foreground p-2">
-            <img src="/ __invalid__" alt="" className="hidden" />
-            <img src="/" alt="" className="hidden" />
-            <img src="/__l5e/assets-v1/517c8314-2d26-4244-8c2b-44999f82e17a/amad-logo.png" alt="Logo AMAD" className="max-h-full max-w-full object-contain" />
+            <img src={AMAD_LOGO_URL} alt="Logo AMAD" className="max-h-full max-w-full object-contain" />
           </span>
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground/70">Événement AMAD</p>
