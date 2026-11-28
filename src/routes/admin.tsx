@@ -81,7 +81,7 @@ function AdminPage() {
   };
 
   const addVariant = async () => {
-    const color = variantType === "pin" ? "Unique" : variantColor.trim();
+    const color = variantColor.trim();
     if (!color) { toast.error("Saisissez un nom de couleur."); return; }
     const duplicate = variants.some((variant) => variant.product_type === variantType && variant.color.localeCompare(color, "fr", { sensitivity: "base" }) === 0);
     if (duplicate) { toast.error("Cette couleur existe déjà pour cet article."); return; }
@@ -101,7 +101,7 @@ function AdminPage() {
 
   const updateVariantColor = async (variant: AmadVariant, value: string) => {
     const color = value.trim();
-    if (!color || color === variant.color || variant.product_type === "pin") return;
+    if (!color || color === variant.color) return;
     const duplicate = variants.some((current) => current.id !== variant.id && current.product_type === variant.product_type && current.color.localeCompare(color, "fr", { sensitivity: "base" }) === 0);
     if (duplicate) { toast.error("Cette couleur existe déjà pour cet article."); return; }
     const { error } = await supabase.from("amad_product_variants").update({ color, updated_at: new Date().toISOString() }).eq("id", variant.id);
@@ -175,20 +175,20 @@ function AdminPage() {
       <Card>
         <CardHeader>
           <CardTitle className="font-display">Catalogue AMAD · couleurs et images</CardTitle>
-          <p className="text-sm text-muted-foreground">Chaque couleur peut avoir son propre visuel. Une couleur archivée reste visible dans l’historique.</p>
+          <p className="text-sm text-muted-foreground">Chaque couleur, y compris pour les pins, peut avoir son propre visuel. Une couleur archivée reste visible dans l’historique.</p>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-3 md:grid-cols-[1fr_1fr_2fr_auto] md:items-end">
             <div className="space-y-2">
               <Label>Article</Label>
-              <Select value={variantType} onValueChange={(value) => { const next = value as AmadProductType; setVariantType(next); if (next === "pin") setVariantColor("Unique"); else if (variantType === "pin") setVariantColor(""); }}>
+              <Select value={variantType} onValueChange={(value) => { setVariantType(value as AmadProductType); setVariantColor(""); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>{AMAD_PRODUCT_TYPES.map((type) => <SelectItem key={type} value={type}>{AMAD_PRODUCT_LABEL[type]}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="amad-color">Couleur</Label>
-              <Input id="amad-color" value={variantType === "pin" ? "Unique" : variantColor} onChange={(event) => setVariantColor(event.target.value)} placeholder="Ex. Vert forêt" disabled={variantType === "pin"} />
+              <Input id="amad-color" value={variantColor} onChange={(event) => setVariantColor(event.target.value)} placeholder="Ex. Rouge, bleu…" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="amad-image">Adresse de l’image</Label>
@@ -202,7 +202,7 @@ function AdminPage() {
                 <TableHeader><TableRow><TableHead>Article</TableHead><TableHead>Couleur</TableHead><TableHead>Adresse de l’image</TableHead><TableHead>État</TableHead><TableHead className="text-right">Catalogue</TableHead></TableRow></TableHeader>
                 <TableBody>{variants.map((variant) => <TableRow key={variant.id}>
                   <TableCell className="font-medium">{AMAD_PRODUCT_LABEL[variant.product_type]}</TableCell>
-                  <TableCell><Input key={`${variant.id}-${variant.color}`} defaultValue={variant.color} disabled={variant.product_type === "pin"} aria-label={`Couleur ${variant.color}`} onBlur={(event) => void updateVariantColor(variant, event.currentTarget.value)} /></TableCell>
+                  <TableCell><Input key={`${variant.id}-${variant.color}`} defaultValue={variant.color} aria-label={`Couleur ${variant.color}`} onBlur={(event) => void updateVariantColor(variant, event.currentTarget.value)} /></TableCell>
                   <TableCell className="min-w-64"><Input key={`${variant.id}-${variant.image_url ?? "no-image"}`} defaultValue={variant.image_url ?? ""} placeholder="https://…" aria-label={`Image ${variant.color}`} onBlur={(event) => void updateVariantImage(variant, event.currentTarget.value)} /></TableCell>
                   <TableCell><Badge variant={variant.is_active ? "secondary" : "outline"}>{variant.is_active ? "Publiée" : "Archivée"}</Badge></TableCell>
                   <TableCell className="text-right"><Button variant="outline" size="sm" onClick={() => void toggleVariant(variant)} title={variant.is_active ? "Archiver cette couleur" : "Publier cette couleur"}>

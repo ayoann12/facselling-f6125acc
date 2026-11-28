@@ -205,7 +205,7 @@ export function AmadOrderPage() {
                 {cart.map((line, index) => (
                   <li key={`${line.product_type}-${line.color}-${line.size}-${line.preorder}`} className="flex items-start justify-between gap-2 border-b border-border pb-3 text-sm">
                     <div>
-                      <div className="font-medium">{AMAD_PRODUCT_LABEL[line.product_type]}{line.product_type !== "pin" ? ` · ${line.color}` : ""}</div>
+                      <div className="font-medium">{AMAD_PRODUCT_LABEL[line.product_type]} · {line.color}</div>
                       <div className="text-muted-foreground">{line.size === "unique" ? "Taille unique" : `Taille ${line.size}`} × {line.quantity}</div>
                       {line.preorder && <Badge variant="outline" className="mt-1 gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-commande</Badge>}
                     </div>
@@ -245,7 +245,7 @@ export function AmadOrderPage() {
             <ul className="divide-y divide-border rounded-sm border border-border">
               {cart.map((line) => (
                 <li key={`${line.product_type}-${line.color}-${line.size}-${line.preorder}`} className="flex justify-between gap-3 px-3 py-2">
-                  <span>{AMAD_PRODUCT_LABEL[line.product_type]}{line.product_type !== "pin" ? ` · ${line.color}` : ""} · {line.size} × {line.quantity}{line.preorder ? " · Pré-commande" : ""}</span>
+                  <span>{AMAD_PRODUCT_LABEL[line.product_type]} · {line.color} · {line.size} × {line.quantity}{line.preorder ? " · Pré-commande" : ""}</span>
                   <span className="whitespace-nowrap">{formatMoney(line.quantity * priceOf(line.product_type))}</span>
                 </li>
               ))}
@@ -285,7 +285,7 @@ function ProductCard({ variant, sizes, hasStock, price, onAdd }: {
           <div className="flex flex-col items-center gap-2 text-muted-foreground"><Package className="h-10 w-10" /><span className="text-xs">Visuel à venir</span></div>
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-          {variant.product_type !== "pin" && <Badge className="bg-background/90 text-foreground">{variant.color}</Badge>}
+          <Badge className="bg-background/90 text-foreground">{variant.color}</Badge>
           <Badge variant={hasStock ? "secondary" : "outline"} className={!hasStock ? "gap-1 border-warning bg-background/90 text-warning" : "bg-background/90"}>
             {hasStock ? "En stock" : <><Clock className="h-3 w-3" />Pré-commande</>}
           </Badge>
@@ -295,7 +295,7 @@ function ProductCard({ variant, sizes, hasStock, price, onAdd }: {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-lg font-semibold leading-tight">{AMAD_PRODUCT_LABEL[variant.product_type]}</h3>
-            {variant.product_type === "pin" && <p className="mt-1 text-xs text-muted-foreground">Édition unique</p>}
+            {variant.product_type === "pin" && <p className="mt-1 text-xs text-muted-foreground">Taille unique · {variant.color}</p>}
           </div>
           <span className="shrink-0 text-sm font-semibold text-accent">{formatMoney(price)}</span>
         </div>

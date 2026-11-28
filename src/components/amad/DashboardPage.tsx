@@ -89,7 +89,7 @@ export function AmadDashboardPage() {
   const itemsFor = (orderId: string) => items.filter((item) => item.order_id === orderId);
   const legacyItemsFor = (orderId: string) => legacyItems.filter((item) => item.order_id === orderId);
   const productLabel = (type: string) => isAmadProductType(type) ? AMAD_PRODUCT_LABEL[type] : type;
-  const itemLabel = (item: AmadItem) => `${productLabel(item.product_type)}${item.product_type === "pin" ? "" : ` · ${item.color}`} · ${item.size} × ${item.quantity}`;
+  const itemLabel = (item: AmadItem) => `${productLabel(item.product_type)} · ${item.color} · ${item.size} × ${item.quantity}`;
 
   const isLocal = (order: AmadOrder) => {
     const orderItems = itemsFor(order.id);
@@ -135,7 +135,7 @@ export function AmadDashboardPage() {
     const detailRows = visibleOrders.flatMap((order) => itemsFor(order.id).map((item) => ({
       Date: new Date(order.created_at).toLocaleString("fr-FR"), Client: order.customer_name, Ville: cityName(order.city_id),
       Type: order.is_preorder ? "Pré-commande" : "Commande", Statut: ORDER_STATUS_LABEL[order.status] ?? order.status,
-      Article: productLabel(item.product_type), Couleur: item.product_type === "pin" ? "Unique" : item.color,
+      Article: productLabel(item.product_type), Couleur: item.color,
       Taille: item.size, Quantité: item.quantity, "Prix unitaire": Number(item.unit_price), "Total ligne": Number(item.unit_price) * item.quantity,
     })));
     const workbook = XLSX.utils.book_new();
