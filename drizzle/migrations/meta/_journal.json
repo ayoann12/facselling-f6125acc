@@ -29,6 +29,13 @@
       "when": 1795881963761,
       "tag": "0003_amad_clothing_size_3xl",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795882662491,
+      "tag": "0004_fix_amad_3xl_stock_constraint",
+      "breakpoints": true
     }
   ]
 }
