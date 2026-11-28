@@ -73,4 +73,4 @@ export const amadSizesForType = (type: AmadProductType): readonly string[] =>
 export const isAmadProductType = (value: string): value is AmadProductType =>
   AMAD_PRODUCT_TYPES.includes(value as AmadProductType);
 
-export const AMAD_LOGO_URL = "/__l5e/assets-v1/517c8314-2d26-4244-8c2b-44999f82e17a/amad-logo.png";
+export const AMAD_LOGO_URL = "/LogoAMAD.png";
