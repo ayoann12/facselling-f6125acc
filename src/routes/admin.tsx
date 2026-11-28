@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
@@ -45,6 +46,8 @@ function AdminPage() {
   const [variantType, setVariantType] = useState<AmadProductType>("crewneck_sweatshirt");
   const [variantColor, setVariantColor] = useState("");
   const [variantImage, setVariantImage] = useState("");
+  const [preordersEnabled, setPreordersEnabled] = useState<boolean | null>(null);
+  const [savingPreorders, setSavingPreorders] = useState(false);
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPwd, setNewUserPwd] = useState("");
   const [newUserName, setNewUserName] = useState("");
@@ -54,20 +57,45 @@ function AdminPage() {
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [user, loading, navigate]);
 
   const refresh = async () => {
-    const [c, p, r, vc, av] = await Promise.all([
+    const [c, p, r, vc, av, preorderSetting] = await Promise.all([
       supabase.from("cities").select("*").order("name"),
       supabase.from("profiles").select("*").order("created_at"),
       supabase.from("user_roles").select("*"),
       supabase.from("vendor_cities").select("*"),
       supabase.from("amad_product_variants").select("id,product_type,color,image_url,is_active").order("product_type").order("color"),
+      supabase.from("amad_settings").select("is_enabled").eq("setting_key", "preorders_enabled").maybeSingle(),
     ]);
     setCities(c.data ?? []);
     setProfiles(p.data ?? []);
     setAllRoles((r.data ?? []) as Role[]);
     setVendorCities((vc.data ?? []) as VC[]);
     setVariants((av.data ?? []) as AmadVariant[]);
+    if (preorderSetting.error) {
+      setPreordersEnabled(null);
+      toast.error("Paramètre de précommande indisponible", { description: preorderSetting.error.message });
+    } else if (!preorderSetting.data) {
+      setPreordersEnabled(null);
+      toast.error("Paramètre de précommande introuvable", { description: "Appliquez la migration AMAD la plus récente." });
+    } else {
+      setPreordersEnabled(preorderSetting.data.is_enabled);
+    }
   };
   useEffect(() => { if (user && isAdmin) refresh(); }, [user, isAdmin]);
+
+  const togglePreorders = async (enabled: boolean) => {
+    setSavingPreorders(true);
+    const { error } = await supabase.from("amad_settings").upsert({
+      setting_key: "preorders_enabled",
+      is_enabled: enabled,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "setting_key" });
+    setSavingPreorders(false);
+    if (error) toast.error("Paramètre non enregistré", { description: error.message });
+    else {
+      setPreordersEnabled(enabled);
+      toast.success(enabled ? "Précommandes activées" : "Précommandes désactivées");
+    }
+  };
 
   const addCity = async () => {
     if (!newCity.trim()) return;
@@ -171,6 +199,24 @@ function AdminPage() {
         <h1 className="font-display text-4xl font-semibold">Administration</h1>
         <p className="text-sm text-muted-foreground">Gérez les villes, comptes et droits.</p>
       </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-display">Précommandes AMAD</CardTitle>
+          <p className="text-sm text-muted-foreground">Les commandes déjà enregistrées ne sont pas affectées par ce réglage.</p>
+        </CardHeader>
+        <CardContent className="flex items-center gap-3">
+          <Switch
+            id="amad-preorders-enabled"
+            checked={preordersEnabled ?? false}
+            onCheckedChange={(enabled) => void togglePreorders(enabled)}
+            disabled={preordersEnabled === null || savingPreorders}
+          />
+          <Label htmlFor="amad-preorders-enabled">
+            {preordersEnabled === null ? "Chargement du réglage…" : preordersEnabled ? "Précommandes activées" : "Précommandes désactivées"}
+          </Label>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

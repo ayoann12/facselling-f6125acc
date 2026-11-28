@@ -23,6 +23,7 @@ export function AmadOrderPage() {
   const [variants, setVariants] = useState<Variant[]>([]);
   const [stock, setStock] = useState<StockRow[]>([]);
   const [prices, setPrices] = useState<PriceRow[]>([]);
+  const [preordersEnabled, setPreordersEnabled] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [cityId, setCityId] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -31,11 +32,12 @@ export function AmadOrderPage() {
   const [loaded, setLoaded] = useState(false);
 
   const refresh = async () => {
-    const [cityResult, variantResult, stockResult, priceResult] = await Promise.all([
+    const [cityResult, variantResult, stockResult, priceResult, preorderSetting] = await Promise.all([
       supabase.from("cities").select("id,name").order("name"),
       supabase.from("amad_product_variants").select("id,product_type,color,image_url").eq("is_active", true).order("product_type").order("color"),
       supabase.from("amad_city_stock").select("product_type,color,size,quantity"),
       supabase.from("amad_product_prices").select("product_type,price"),
+      supabase.from("amad_settings").select("is_enabled").eq("setting_key", "preorders_enabled").maybeSingle(),
     ]);
     const failure = cityResult.error ?? variantResult.error ?? stockResult.error ?? priceResult.error;
     if (failure) {
@@ -45,6 +47,15 @@ export function AmadOrderPage() {
     setVariants((variantResult.data ?? []) as Variant[]);
     setStock((stockResult.data ?? []) as StockRow[]);
     setPrices((priceResult.data ?? []) as PriceRow[]);
+    if (preorderSetting.error) {
+      setPreordersEnabled(false);
+      toast.error("Précommandes indisponibles", { description: "Impossible de vérifier le réglage des précommandes." });
+    } else if (!preorderSetting.data) {
+      setPreordersEnabled(false);
+      toast.error("Précommandes indisponibles", { description: "Le réglage des précommandes est introuvable." });
+    } else {
+      setPreordersEnabled(preorderSetting.data.is_enabled);
+    }
     setLoaded(true);
   };
 
@@ -95,6 +106,17 @@ export function AmadOrderPage() {
       type: line.product_type, color: line.color, size: line.size, quantity: line.quantity,
     }));
     try {
+      if (preorders.length > 0) {
+        const { data, error } = await supabase.from("amad_settings")
+          .select("is_enabled")
+          .eq("setting_key", "preorders_enabled")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data?.is_enabled) {
+          setPreordersEnabled(false);
+          throw new Error("Précommandes temporairement désactivées");
+        }
+      }
       if (regular.length > 0) {
         const { error } = await supabase.rpc("amad_place_order", {
           _customer_name: customerName.trim(), _city_id: cityId, _items: regular,
@@ -116,12 +138,15 @@ export function AmadOrderPage() {
       await refresh();
     } catch (error) {
       const message = error instanceof Error ? error.message : "Une erreur est survenue.";
+      const preordersDisabled = message.toLocaleLowerCase("fr-FR").includes("précommandes temporairement désactivées");
       const description = message.includes("Stock insuffisant")
         ? "Le stock vient de changer. Vérifiez votre sélection et réessayez."
+        : preordersDisabled
+          ? "Les articles sans stock ne peuvent pas être commandés pour le moment."
         : message.includes("Nom")
           ? "Veuillez renseigner votre nom et prénom."
           : "La commande n’a pas pu être enregistrée.";
-      toast.error("Commande échouée", { description });
+      toast.error(preordersDisabled ? "Précommandes suspendues" : "Commande échouée", { description });
     } finally {
       setSubmitting(false);
     }
@@ -137,7 +162,11 @@ export function AmadOrderPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary-foreground/70">Événement AMAD</p>
             <h1 className="mt-1 font-display text-4xl font-bold leading-none sm:text-5xl">La boutique AMAD</h1>
-            <p className="mt-2 max-w-xl text-sm text-primary-foreground/80">Vêtements et pins de l’événement, disponibles en commande ou en pré-commande.</p>
+            <p className="mt-2 max-w-xl text-sm text-primary-foreground/80">
+              {preordersEnabled
+                ? "Vêtements et pins de l’événement, disponibles en commande ou en pré-commande."
+                : "Commandez les articles disponibles en stock. Les précommandes sont temporairement suspendues."}
+            </p>
           </div>
         </div>
       </section>
@@ -165,7 +194,7 @@ export function AmadOrderPage() {
             </div>
             <div className="flex gap-2 text-xs text-muted-foreground">
               <Badge variant="secondary">En stock</Badge>
-              <Badge variant="outline" className="gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-commande</Badge>
+              {preordersEnabled && <Badge variant="outline" className="gap-1 border-warning text-warning"><Clock className="h-3 w-3" />Pré-commande</Badge>}
             </div>
           </div>
 
@@ -179,6 +208,7 @@ export function AmadOrderPage() {
                   variant={variant}
                   sizes={sizes}
                   hasStock={hasStock}
+                  preordersEnabled={preordersEnabled}
                   price={priceOf(variant.product_type)}
                   onAdd={(size, quantity, preorder) => addToCart({
                     product_type: variant.product_type,
@@ -262,10 +292,11 @@ export function AmadOrderPage() {
   );
 }
 
-function ProductCard({ variant, sizes, hasStock, price, onAdd }: {
+function ProductCard({ variant, sizes, hasStock, preordersEnabled, price, onAdd }: {
   variant: Variant;
   sizes: SizeAvailability[];
   hasStock: boolean;
+  preordersEnabled: boolean;
   price: number;
   onAdd: (size: string, quantity: number, preorder: boolean) => void;
 }) {
@@ -273,7 +304,8 @@ function ProductCard({ variant, sizes, hasStock, price, onAdd }: {
   const [quantity, setQuantity] = useState(1);
   const [imageFailed, setImageFailed] = useState(false);
   const selected = sizes.find((entry) => entry.size === size);
-  const preorder = Boolean(selected && selected.remaining === 0);
+  const preorder = Boolean(selected && selected.remaining === 0 && preordersEnabled);
+  const unavailable = Boolean(selected && selected.remaining === 0 && !preordersEnabled);
   const maximum = preorder ? 99 : Math.max(1, selected?.remaining ?? 1);
 
   return (
@@ -286,8 +318,8 @@ function ProductCard({ variant, sizes, hasStock, price, onAdd }: {
         )}
         <div className="absolute left-3 top-3 flex flex-wrap gap-2">
           <Badge className="bg-background/90 text-foreground">{variant.color}</Badge>
-          <Badge variant={hasStock ? "secondary" : "outline"} className={!hasStock ? "gap-1 border-warning bg-background/90 text-warning" : "bg-background/90"}>
-            {hasStock ? "En stock" : <><Clock className="h-3 w-3" />Pré-commande</>}
+          <Badge variant={hasStock ? "secondary" : "outline"} className={!hasStock && preordersEnabled ? "gap-1 border-warning bg-background/90 text-warning" : "bg-background/90"}>
+            {hasStock ? "En stock" : preordersEnabled ? <><Clock className="h-3 w-3" />Pré-commande</> : "Indisponible"}
           </Badge>
         </div>
       </div>
@@ -303,15 +335,16 @@ function ProductCard({ variant, sizes, hasStock, price, onAdd }: {
           <Select value={size} onValueChange={(value) => { setSize(value); setQuantity(1); }}>
             <SelectTrigger><SelectValue placeholder="Taille" /></SelectTrigger>
             <SelectContent>
-              {sizes.map((entry) => <SelectItem key={entry.size} value={entry.size}>{entry.size === "unique" ? "Unique" : entry.size} · {entry.remaining > 0 ? `${entry.remaining} dispo` : "pré-cmd"}</SelectItem>)}
+              {sizes.map((entry) => <SelectItem key={entry.size} value={entry.size} disabled={entry.remaining === 0 && !preordersEnabled}>{entry.size === "unique" ? "Unique" : entry.size} · {entry.remaining > 0 ? `${entry.remaining} dispo` : preordersEnabled ? "pré-cmd" : "indisponible"}</SelectItem>)}
             </SelectContent>
           </Select>
           <Input type="number" min={1} max={maximum} value={quantity} aria-label="Quantité" disabled={!size} onChange={(event) => setQuantity(Math.max(1, Math.min(maximum, Number.parseInt(event.target.value, 10) || 1)))} />
-          <Button size="icon" variant={preorder ? "outline" : "default"} disabled={!size} onClick={() => { onAdd(size, quantity, preorder); setQuantity(1); }} title={preorder ? "Ajouter en pré-commande" : "Ajouter au panier"} aria-label={preorder ? "Ajouter en pré-commande" : "Ajouter au panier"}>
+          <Button size="icon" variant={preorder ? "outline" : "default"} disabled={!size || unavailable} onClick={() => { onAdd(size, quantity, preorder); setQuantity(1); }} title={preorder ? "Ajouter en pré-commande" : "Ajouter au panier"} aria-label={preorder ? "Ajouter en pré-commande" : "Ajouter au panier"}>
             {preorder ? <Clock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           </Button>
         </div>
         {preorder && <p className="flex items-center gap-1 text-xs text-warning"><Clock className="h-3 w-3" />Cette taille sera pré-commandée.</p>}
+        {unavailable && <p className="text-xs text-muted-foreground">Précommandes suspendues pour cette taille.</p>}
       </CardContent>
     </Card>
   );

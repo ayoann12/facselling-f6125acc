@@ -15,6 +15,13 @@
       "when": 1795689006003,
       "tag": "0001_amad_custom_catalog_and_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795881181847,
+      "tag": "0002_amad_preorder_toggle",
+      "breakpoints": true
     }
   ]
 }

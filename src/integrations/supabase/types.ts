@@ -59,6 +59,24 @@ export type Database = {
           },
         ]
       }
+      amad_settings: {
+        Row: {
+          is_enabled: boolean
+          setting_key: string
+          updated_at: string
+        }
+        Insert: {
+          is_enabled: boolean
+          setting_key: string
+          updated_at?: string
+        }
+        Update: {
+          is_enabled?: boolean
+          setting_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       amad_order_items: {
         Row: {
           color: string
