@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AmadDashboardPage } from "@/components/amad/DashboardPage";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -13,8 +14,15 @@ import { CheckCircle2, Truck, XCircle, MapPin, MapPinOff, Wallet, Loader2, Clock
 import * as XLSX from "xlsx";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Tableau de bord — Commandes" }] }),
-  component: DashboardPage,
+  head: () => ({ meta: [
+    { title: "Commandes AMAD — Espace vendeur" },
+    { name: "description", content: "Suivez les commandes et pré-commandes AMAD, leur stock, leur paiement et leur livraison." },
+    { property: "og:title", content: "Commandes AMAD — Espace vendeur" },
+    { property: "og:description", content: "Suivez les commandes et pré-commandes AMAD, leur stock, leur paiement et leur livraison." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: AmadDashboardPage,
 });
 
 type City = { id: string; name: string };

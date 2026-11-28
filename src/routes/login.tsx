@@ -8,7 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Connexion staff — CVT eShop" }] }),
+  head: () => ({ meta: [
+    { title: "Connexion AMAD — Espace staff" },
+    { name: "description", content: "Connectez-vous à l’espace staff AMAD pour gérer les commandes, les stocks et le catalogue." },
+    { property: "og:title", content: "Connexion AMAD — Espace staff" },
+    { property: "og:description", content: "Connectez-vous à l’espace staff AMAD pour gérer les commandes, les stocks et le catalogue." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: LoginPage,
 });
 
@@ -36,10 +43,10 @@ function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12" style={{ background: "var(--gradient-hero)" }}>
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-muted/40 px-4 py-12">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader>
-          <CardTitle className="font-display text-2xl">Espace staff</CardTitle>
+          <CardTitle className="font-display text-2xl">Espace staff AMAD</CardTitle>
           <CardDescription>Connectez-vous pour gérer les commandes.</CardDescription>
         </CardHeader>
         <CardContent>

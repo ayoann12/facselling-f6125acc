@@ -10,10 +10,18 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
+import { AMAD_PRODUCT_LABEL, AMAD_PRODUCT_TYPES, type AmadProductType } from "@/lib/catalog";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Administration" }] }),
+  head: () => ({ meta: [
+    { title: "Administration AMAD — Catalogue et comptes" },
+    { name: "description", content: "Gérez le catalogue AMAD, les couleurs, les images, les villes et les accès de l’équipe." },
+    { property: "og:title", content: "Administration AMAD — Catalogue et comptes" },
+    { property: "og:description", content: "Gérez le catalogue AMAD, les couleurs, les images, les villes et les accès de l’équipe." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminPage,
 });
 
@@ -21,6 +29,7 @@ type City = { id: string; name: string };
 type Profile = { id: string; email: string; full_name: string | null };
 type Role = { id: string; user_id: string; role: AppRole };
 type VC = { id: string; user_id: string; city_id: string };
+type AmadVariant = { id: string; product_type: AmadProductType; color: string; image_url: string | null; is_active: boolean };
 
 function AdminPage() {
   const { user, roles, loading } = useAuth();
@@ -31,7 +40,11 @@ function AdminPage() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [allRoles, setAllRoles] = useState<Role[]>([]);
   const [vendorCities, setVendorCities] = useState<VC[]>([]);
+  const [variants, setVariants] = useState<AmadVariant[]>([]);
   const [newCity, setNewCity] = useState("");
+  const [variantType, setVariantType] = useState<AmadProductType>("crewneck_sweatshirt");
+  const [variantColor, setVariantColor] = useState("");
+  const [variantImage, setVariantImage] = useState("");
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPwd, setNewUserPwd] = useState("");
   const [newUserName, setNewUserName] = useState("");
@@ -41,16 +54,18 @@ function AdminPage() {
   useEffect(() => { if (!loading && !user) navigate({ to: "/login" }); }, [user, loading, navigate]);
 
   const refresh = async () => {
-    const [c, p, r, vc] = await Promise.all([
+    const [c, p, r, vc, av] = await Promise.all([
       supabase.from("cities").select("*").order("name"),
       supabase.from("profiles").select("*").order("created_at"),
       supabase.from("user_roles").select("*"),
       supabase.from("vendor_cities").select("*"),
+      supabase.from("amad_product_variants").select("id,product_type,color,image_url,is_active").order("product_type").order("color"),
     ]);
     setCities(c.data ?? []);
     setProfiles(p.data ?? []);
     setAllRoles((r.data ?? []) as Role[]);
     setVendorCities((vc.data ?? []) as VC[]);
+    setVariants((av.data ?? []) as AmadVariant[]);
   };
   useEffect(() => { if (user && isAdmin) refresh(); }, [user, isAdmin]);
 
@@ -63,6 +78,49 @@ function AdminPage() {
     if (!confirm("Supprimer cette ville ?")) return;
     const { error } = await supabase.from("cities").delete().eq("id", id);
     if (error) toast.error(error.message); else refresh();
+  };
+
+  const addVariant = async () => {
+    const color = variantType === "pin" ? "Unique" : variantColor.trim();
+    if (!color) { toast.error("Saisissez un nom de couleur."); return; }
+    const duplicate = variants.some((variant) => variant.product_type === variantType && variant.color.localeCompare(color, "fr", { sensitivity: "base" }) === 0);
+    if (duplicate) { toast.error("Cette couleur existe déjà pour cet article."); return; }
+    const { error } = await supabase.from("amad_product_variants").insert({
+      product_type: variantType,
+      color,
+      image_url: variantImage.trim() || null,
+    });
+    if (error) toast.error("Article non enregistré", { description: error.message });
+    else {
+      toast.success("Couleur ajoutée au catalogue AMAD");
+      setVariantColor("");
+      setVariantImage("");
+      await refresh();
+    }
+  };
+
+  const updateVariantColor = async (variant: AmadVariant, value: string) => {
+    const color = value.trim();
+    if (!color || color === variant.color || variant.product_type === "pin") return;
+    const duplicate = variants.some((current) => current.id !== variant.id && current.product_type === variant.product_type && current.color.localeCompare(color, "fr", { sensitivity: "base" }) === 0);
+    if (duplicate) { toast.error("Cette couleur existe déjà pour cet article."); return; }
+    const { error } = await supabase.from("amad_product_variants").update({ color, updated_at: new Date().toISOString() }).eq("id", variant.id);
+    if (error) toast.error("Couleur non modifiée", { description: error.message });
+    else { toast.success("Couleur mise à jour"); await refresh(); }
+  };
+
+  const updateVariantImage = async (variant: AmadVariant, value: string) => {
+    const imageUrl = value.trim() || null;
+    if (imageUrl === variant.image_url) return;
+    const { error } = await supabase.from("amad_product_variants").update({ image_url: imageUrl, updated_at: new Date().toISOString() }).eq("id", variant.id);
+    if (error) toast.error("Image non modifiée", { description: error.message });
+    else { toast.success("Image mise à jour"); await refresh(); }
+  };
+
+  const toggleVariant = async (variant: AmadVariant) => {
+    const { error } = await supabase.from("amad_product_variants").update({ is_active: !variant.is_active, updated_at: new Date().toISOString() }).eq("id", variant.id);
+    if (error) toast.error("État du modèle non modifié", { description: error.message });
+    else { toast.success(variant.is_active ? "Couleur retirée du catalogue public" : "Couleur publiée dans le catalogue"); await refresh(); }
   };
 
   const createUser = async () => {
@@ -109,9 +167,53 @@ function AdminPage() {
   return (
     <div className="container mx-auto px-4 py-10 space-y-8">
       <header>
-        <h1 className="text-3xl font-display font-semibold">Administration</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent">Espace staff AMAD</p>
+        <h1 className="font-display text-4xl font-semibold">Administration</h1>
         <p className="text-sm text-muted-foreground">Gérez les villes, comptes et droits.</p>
       </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-display">Catalogue AMAD · couleurs et images</CardTitle>
+          <p className="text-sm text-muted-foreground">Chaque couleur peut avoir son propre visuel. Une couleur archivée reste visible dans l’historique.</p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid gap-3 md:grid-cols-[1fr_1fr_2fr_auto] md:items-end">
+            <div className="space-y-2">
+              <Label>Article</Label>
+              <Select value={variantType} onValueChange={(value) => { const next = value as AmadProductType; setVariantType(next); if (next === "pin") setVariantColor("Unique"); else if (variantType === "pin") setVariantColor(""); }}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{AMAD_PRODUCT_TYPES.map((type) => <SelectItem key={type} value={type}>{AMAD_PRODUCT_LABEL[type]}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="amad-color">Couleur</Label>
+              <Input id="amad-color" value={variantType === "pin" ? "Unique" : variantColor} onChange={(event) => setVariantColor(event.target.value)} placeholder="Ex. Vert forêt" disabled={variantType === "pin"} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="amad-image">Adresse de l’image</Label>
+              <Input id="amad-image" value={variantImage} onChange={(event) => setVariantImage(event.target.value)} placeholder="https://…" />
+            </div>
+            <Button onClick={() => void addVariant()}><Plus className="mr-1 h-4 w-4" />Ajouter</Button>
+          </div>
+          {variants.length === 0 ? <p className="py-5 text-center text-sm text-muted-foreground">Aucune couleur créée.</p> : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader><TableRow><TableHead>Article</TableHead><TableHead>Couleur</TableHead><TableHead>Adresse de l’image</TableHead><TableHead>État</TableHead><TableHead className="text-right">Catalogue</TableHead></TableRow></TableHeader>
+                <TableBody>{variants.map((variant) => <TableRow key={variant.id}>
+                  <TableCell className="font-medium">{AMAD_PRODUCT_LABEL[variant.product_type]}</TableCell>
+                  <TableCell><Input key={`${variant.id}-${variant.color}`} defaultValue={variant.color} disabled={variant.product_type === "pin"} aria-label={`Couleur ${variant.color}`} onBlur={(event) => void updateVariantColor(variant, event.currentTarget.value)} /></TableCell>
+                  <TableCell className="min-w-64"><Input key={`${variant.id}-${variant.image_url ?? "no-image"}`} defaultValue={variant.image_url ?? ""} placeholder="https://…" aria-label={`Image ${variant.color}`} onBlur={(event) => void updateVariantImage(variant, event.currentTarget.value)} /></TableCell>
+                  <TableCell><Badge variant={variant.is_active ? "secondary" : "outline"}>{variant.is_active ? "Publiée" : "Archivée"}</Badge></TableCell>
+                  <TableCell className="text-right"><Button variant="outline" size="sm" onClick={() => void toggleVariant(variant)} title={variant.is_active ? "Archiver cette couleur" : "Publier cette couleur"}>
+                    {variant.is_active ? <><EyeOff className="mr-1 h-4 w-4" />Archiver</> : <><Eye className="mr-1 h-4 w-4" />Publier</>}
+                  </Button></TableCell>
+                </TableRow>)}</TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader><CardTitle className="font-display">Villes</CardTitle></CardHeader>

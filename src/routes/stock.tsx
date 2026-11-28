@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AmadStockPage } from "@/components/amad/StockPage";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
@@ -13,8 +14,15 @@ import { Loader2, Upload, Download } from "lucide-react";
 import { useRef } from "react";
 
 export const Route = createFileRoute("/stock")({
-  head: () => ({ meta: [{ title: "Gestion du stock" }] }),
-  component: StockPage,
+  head: () => ({ meta: [
+    { title: "Stock AMAD — Gestion par ville" },
+    { name: "description", content: "Gérez les quantités AMAD par ville, les tarifs et les importations de stock." },
+    { property: "og:title", content: "Stock AMAD — Gestion par ville" },
+    { property: "og:description", content: "Gérez les quantités AMAD par ville, les tarifs et les importations de stock." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+  component: AmadStockPage,
 });
 
 type City = { id: string; name: string };

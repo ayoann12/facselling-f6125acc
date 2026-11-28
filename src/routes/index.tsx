@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AmadOrderPage } from "@/components/amad/OrderPage";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -17,10 +18,14 @@ import {
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "CVT — eShop" },
-    { name: "description", content: "Sélectionnez vos polos et t-shirts pour l'évènement." },
+    { title: "Boutique AMAD — Vêtements et pins de l’événement" },
+    { name: "description", content: "Choisissez les vêtements et pins officiels AMAD, puis commandez ou pré-commandez selon les stocks disponibles." },
+    { property: "og:title", content: "Boutique AMAD — Vêtements et pins de l’événement" },
+    { property: "og:description", content: "Choisissez les vêtements et pins officiels AMAD, puis commandez ou pré-commandez selon les stocks disponibles." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ]}),
-  component: OrderPage,
+  component: AmadOrderPage,
 });
 
 type City = { id: string; name: string };
